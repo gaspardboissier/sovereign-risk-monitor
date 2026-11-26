@@ -128,7 +128,7 @@ def main() -> None:
         (SITE / "status.json").chmod(0o644)
     panel = cut(pd.read_csv(DATA_PROCESSED / "panel_daily.csv", index_col=0, parse_dates=True))
     s = features.slopes(panel)
-    fri = s[s.index.dayofweek == 4]
+    fri = s[s.index.day_of_week == 4]
     fri.round(1).to_csv(SITE / "slopes_weekly.csv", index_label="date")
 
     monitor = {"as_of": str(panel.index.max().date()), "hold_out_mode": AS_OF is not None, "zones": {}}

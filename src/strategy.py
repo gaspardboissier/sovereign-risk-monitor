@@ -39,7 +39,7 @@ def weekly_inputs(zone: str) -> pd.DataFrame:
     s = slopes(panel)[zone]
     fwd = implied_slope_change(panel, zone, 1 / 52)
     fri = pd.DataFrame({"slope": s, "implied_1w": fwd})
-    fri = fri[fri.index.dayofweek == 4]
+    fri = fri[fri.index.day_of_week == 4]
     fri["next_change"] = fri["slope"].shift(-1) - fri["slope"]       # realised over the next week
     p = pd.read_csv(DATA_PROCESSED / f"predictions_{zone}.csv", index_col=0, parse_dates=True)
     d = pd.read_csv(DATA_PROCESSED / f"trees_predictions_{zone}.csv", index_col=0, parse_dates=True)

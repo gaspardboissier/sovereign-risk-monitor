@@ -73,7 +73,7 @@ def ols_hac(y: np.ndarray, x: np.ndarray, lags: int) -> dict:
 
 
 def fridays(df: pd.DataFrame) -> pd.DataFrame:
-    return df[df.index.dayofweek == 4]
+    return df[df.index.day_of_week == 4]
 
 
 def dev_cut(df: pd.DataFrame, n: int) -> pd.DataFrame:

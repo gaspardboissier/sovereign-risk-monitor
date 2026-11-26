@@ -79,7 +79,7 @@ def plot_history(slopes: pd.DataFrame) -> None:
 def weekly_target(slopes: pd.DataFrame) -> pd.DataFrame:
     """Future 20-day change of the slope, sampled every Friday."""
     future_change = slopes.shift(-HORIZON) - slopes
-    weekly = future_change[future_change.index.dayofweek == 4].dropna()
+    weekly = future_change[future_change.index.day_of_week == 4].dropna()
     return weekly.loc[:LAST_DEV_FRIDAY]          # development sample only
 
 

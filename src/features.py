@@ -113,7 +113,7 @@ def build_zone(panel: pd.DataFrame, zone: str) -> pd.DataFrame:
     target = s[zone].shift(-HORIZON) - s[zone]
 
     table = pd.concat([target.rename("target"), x], axis=1)
-    table = table[table.index.dayofweek == 4]              # one observation per Friday
+    table = table[table.index.day_of_week == 4]              # one observation per Friday
     # keep rows where all features exist; the target is missing for the last 4 weeks
     # (future not known yet): those rows are kept, they are the "live" rows to predict.
     return table.dropna(subset=list(FAMILIES))

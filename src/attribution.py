@@ -68,7 +68,7 @@ def weekly_changes(panel: pd.DataFrame, zone: str) -> pd.DataFrame:
         "other_zone_slope": s[other],
         "eurusd": np.log(panel["EURUSD"]) * 100,
     })
-    fridays = levels[levels.index.dayofweek == 4]
+    fridays = levels[levels.index.day_of_week == 4]
     return fridays.diff().dropna()
 
 

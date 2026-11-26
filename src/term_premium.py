@@ -54,7 +54,7 @@ def load_kw() -> pd.DataFrame:
 
 
 def decomposition(kw: pd.DataFrame, n: int, label: str) -> dict:
-    k = kw[kw.index.dayofweek == 4]
+    k = kw[kw.index.day_of_week == 4]
     step = max(n // 5, 1)                                         # weeks between observations
     ch = (k - k.shift(step)).iloc[::step].dropna()
     ch = ch[(ch.index.year >= 2004) & (ch.index.year <= 2022)]

@@ -50,7 +50,8 @@ from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import GridSearchCV
 from sklearn.pipeline import Pipeline, make_pipeline
 from sklearn.preprocessing import StandardScaler
-from xgboost import XGBClassifier, XGBRegressor
+# xgboost is imported inside vol_models() / big_models(): on a Mac without a recent
+# OpenMP runtime it cannot load, and the rest of this module (HAR, tests) does not need it.
 
 from src.config import DATA_PROCESSED
 from src.features import FAMILIES, HORIZON, slopes
@@ -109,6 +110,7 @@ def tuned(estimator, grid, scoring):
 
 
 def vol_models() -> dict:
+    from xgboost import XGBRegressor
     mse = "neg_mean_squared_error"
     return {
         "ridge": tuned(Ridge(), GRID_RIDGE, mse),
@@ -120,6 +122,7 @@ def vol_models() -> dict:
 
 
 def big_models() -> dict:
+    from xgboost import XGBClassifier
     brier = "neg_brier_score"
     return {
         "logit_l2": tuned(LogisticRegression(max_iter=5000), GRID_LOGIT, brier),
