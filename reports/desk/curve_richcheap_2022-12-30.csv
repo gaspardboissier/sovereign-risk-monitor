@@ -1,0 +1,18 @@
+curve,maturity (y),residual (bp),z,reading for an issuer
+US,0.25,2.9,0.67,in line
+US,1.0,-4.1,-0.7,in line
+US,2.0,0.0,0.01,in line
+US,3.0,-1.4,-0.62,in line
+US,5.0,2.2,0.51,in line
+US,7.0,3.7,0.91,in line
+US,10.0,3.4,1.24,cheap: expensive to issue
+US,20.0,-5.9,-1.96,rich: cheap to issue
+US,30.0,-0.1,-0.03,in line
+France,2.0,1.7,2.16,cheap: expensive to issue
+France,3.0,-3.0,-2.39,rich: cheap to issue
+France,5.0,1.7,1.59,cheap: expensive to issue
+France,7.0,0.5,0.48,in line
+France,10.0,1.2,0.89,in line
+France,15.0,-3.0,-2.08,rich: cheap to issue
+France,20.0,-2.5,-1.9,rich: cheap to issue
+France,30.0,3.9,2.57,cheap: expensive to issue

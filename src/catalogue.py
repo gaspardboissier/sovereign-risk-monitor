@@ -147,6 +147,11 @@ CATALOGUE = [
              f"Germany, Federal securities yield, {m}Y residual maturity (Bundesbank, Svensson fit)",
              use_in_model=False, bounds=YIELD_BOUNDS)
       for m in (1, 2, 3, 5, 7, 10, 15, 20, 30)],
+    # United States, extra constant-maturity points (3Y, 7Y, 20Y) for the rich/cheap analysis of tool 3.
+    *[Series(f"US_{m}", "fred", (sid,), "D", "country", "US", "same_day",
+             f"U.S. Treasury constant-maturity (par) yield, {m} (desk edition, curve analysis)",
+             use_in_model=False, bounds=YIELD_BOUNDS)
+      for m, sid in (("3Y", "DGS3"), ("7Y", "DGS7"), ("20Y", "DGS20"))],
     # France, daily: constant-maturity rates (TEC), interpolated between two actual OATs.
     *[Series(f"FR_{m}Y", "bdf", (f"FM.D.FR.EUR.FR2.BB.FRMOYTEC{m}.HSTA",),
              "D", "country", "EUR", "same_day",

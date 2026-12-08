@@ -1,0 +1,7 @@
+test,items,observations (2010-2022),slope per 20 days,t (Driscoll-Kraay),half-life (months),R2 OOS vs no change %,passes
+EUR AAA butterflies,2,1350,-0.04,-3.01,16.9,-1.2,False
+US butterflies,2,1350,-0.092,-4.84,7.1,2.2,True
+US rich/cheap,9,6075,-0.389,-8.07,1.4,19.0,True
+Germany butterflies,2,1350,-0.041,-2.54,16.4,-5.7,False
+France butterflies,2,1350,-0.06,-4.71,11.2,-2.4,False
+France rich/cheap,8,5400,-0.4,-10.21,1.4,18.6,True
