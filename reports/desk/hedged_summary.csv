@@ -1,0 +1,8 @@
+series (bp),as of,value,1w change,1m change,percentile since start,share of days > 0 (%),since
+pick-up: hedged UST vs EUR AAA,2022-12-30,-138.5,-8.1,-9.4,1.0,59.0,2004-09-06
+pick-up: hedged EUR AAA vs UST (USD investor),2022-12-30,138.5,8.1,9.4,99.0,41.0,2004-09-06
+pick-up: hedged UST vs Bund,2022-12-30,-136.0,-13.0,-18.4,1.0,67.0,2004-09-06
+pick-up: hedged Bund vs UST (USD investor),2022-12-30,136.0,13.0,18.4,99.0,33.0,2004-09-06
+pick-up: hedged UST vs OAT,2022-12-30,-185.0,-8.0,-23.4,1.0,54.0,2004-11-03
+pick-up: hedged OAT vs UST (USD investor),2022-12-30,185.0,8.0,23.4,99.0,46.0,2004-11-03
+hedge cost (US 3M - EUR 3M),2022-12-30,271.0,12.0,-18.6,93.0,70.0,2004-09-06
