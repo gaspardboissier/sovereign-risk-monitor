@@ -1,0 +1,13 @@
+series,adaptive_passes,constant_passes
+EUR 2Y,False,False
+EUR 10Y,False,False
+US 2Y,True,False
+US 10Y,True,False
+DE 2Y,False,False
+DE 10Y,False,False
+FR 2Y,True,False
+FR 10Y,False,False
+EUR 2s10s,False,False
+US 2s10s,True,False
+OAT-Bund 10Y,True,False
+EURUSD,False,False

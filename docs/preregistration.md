@@ -117,4 +117,4 @@ The tools are built for the clients of a sovereign sales desk: debt management o
 
 | Date | Change | Reason |
 |---|---|---|
-| | | |
+| 8 Dec 2026, before running tool 1a | Clarifications of 1a: (i) the out-of-sample HAR forecasts start in 2010, so 2010 only feeds the first conformal quantiles and coverage is measured on 2011-2022 (as in the course); (ii) the pass/fail decision is made at the 80% level (the level shown on the site), 90% is reported alongside; (iii) the last evaluation row is 2 Dec 2022 (its 20-day outcome ends before 2023); (iv) the 3-month point of the German and French curves, needed only for the 1-month forward, is the ECB AAA 3M rate (no free daily money-market point by country; effect on the 2Y centre below 1 bp). | Details not written in the first version; fixed before any 1a computation. |
