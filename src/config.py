@@ -24,6 +24,8 @@ DATA_PROCESSED.mkdir(parents=True, exist_ok=True)
 # The FRED API key is read from the local ".env" file, never written in the code.
 load_dotenv(PROJECT_ROOT / ".env")
 FRED_API_KEY = os.getenv("FRED_API_KEY", "").strip()
+# Banque de France Webstat key (desk edition: French TEC curve). Same rule: .env only.
+BDF_API_KEY = os.getenv("BDF_API_KEY", "").strip()
 
 # --- Sample ----------------------------------------------------------------
 # The ECB euro area yield curve starts in September 2004:
@@ -39,6 +41,7 @@ def check_setup() -> None:
         print("FRED API key : found")
     else:
         print("FRED API key : MISSING -> paste it in the .env file")
+    print(f"BdF API key  : {'found' if BDF_API_KEY else 'MISSING -> French TEC curve will be skipped'}")
 
 
 if __name__ == "__main__":

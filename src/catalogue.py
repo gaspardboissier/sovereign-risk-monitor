@@ -3,8 +3,9 @@ Series catalogue: the single source of truth for every data series in the projec
 
 For each series we record:
 - name        : short name used everywhere in the project (and as column name)
-- source      : "ecb" (ECB Data Portal), "fred" (Federal Reserve Bank of St. Louis)
-                or "eurostat" (EU statistical office)
+- source      : "ecb" (ECB Data Portal), "fred" (Federal Reserve Bank of St. Louis),
+                "eurostat" (EU statistical office), "bundesbank" (Deutsche Bundesbank)
+                or "bdf" (Banque de France Webstat, needs BDF_API_KEY) - the last two: desk edition
 - ids         : one or more candidate identifiers, tried in order until one works
 - freq        : "D" daily, "W" weekly, "M" monthly
 - family      : economic family of the factor (used later for grouped importance);
@@ -137,6 +138,27 @@ CATALOGUE = [
            "Brent crude oil spot price, USD per barrel", bounds=(5.0, 250.0)),
     Series("EURUSD", "ecb", ("EXR/D.USD.EUR.SP00.A",), "D", "other", "GLOBAL", "same_day",
            "ECB euro reference rate, USD per EUR", bounds=(0.8, 1.8)),
+
+    # ---------------------------------------------------------------- desk edition: country curves
+    # Not used by the course models (use_in_model=False): a problem here is a warning, never a stop.
+    # Germany, daily: yields of Federal securities from the Bundesbank's fitted (Svensson) curve.
+    *[Series(f"DE_{m}Y", "bundesbank", (f"BBSIS/D.I.ZST.ZI.EUR.S1311.B.A604.R{m:02d}XX.R.A.A._Z._Z.A",),
+             "D", "country", "EUR", "same_day",
+             f"Germany, Federal securities yield, {m}Y residual maturity (Bundesbank, Svensson fit)",
+             use_in_model=False, bounds=YIELD_BOUNDS)
+      for m in (1, 2, 3, 5, 7, 10, 15, 20, 30)],
+    # France, daily: constant-maturity rates (TEC), interpolated between two actual OATs.
+    *[Series(f"FR_{m}Y", "bdf", (f"FM.D.FR.EUR.FR2.BB.FRMOYTEC{m}.HSTA",),
+             "D", "country", "EUR", "same_day",
+             f"France, constant-maturity rate (TEC) {m}Y (Banque de France)",
+             use_in_model=False, bounds=YIELD_BOUNDS)
+      for m in (2, 3, 5, 7, 10, 15, 20, 30)],
+    # Monthly 10Y yields with one common method (ECB convergence-criterion series), published
+    # early the next month: cross-check of the daily spreads, and the only source for IT and ES.
+    *[Series(f"{c}_10Y_M", "ecb", (f"IRS/M.{c}.L.L40.CI.0000.EUR.N.Z",), "M", "country", "EUR",
+             "month_end+1", f"{name}, 10Y government bond yield, monthly average (ECB)",
+             use_in_model=False, bounds=YIELD_BOUNDS)
+      for c, name in (("DE", "Germany"), ("FR", "France"), ("IT", "Italy"), ("ES", "Spain"))],
 
     # ---------------------------------------------------------------- checks only
     Series("US_2S10S_FRED", "fred", ("T10Y2Y",), "D", "check", "US", "same_day",

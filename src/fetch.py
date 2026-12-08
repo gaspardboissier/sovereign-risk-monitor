@@ -1,5 +1,4 @@
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -m src.build_site"""
+"""
 Step 1 of the pipeline: download every series of the catalogue.
 
 For each series, the candidate identifiers are tried in order until one works.
@@ -15,8 +14,8 @@ import pandas as pd
 
 from src.catalogue import CATALOGUE
 from src.config import DATA_RAW, FRED_API_KEY, START_DATE
-from src.sources import (MACRO_START, add_availability, fetch_ecb, fetch_eurostat, fetch_fred,
-                         fetch_fred_first_release)
+from src.sources import (MACRO_START, add_availability, fetch_bdf, fetch_bundesbank, fetch_ecb,
+                         fetch_eurostat, fetch_fred, fetch_fred_first_release)
 
 
 def download_one(series) -> tuple[pd.DataFrame, str]:
@@ -29,6 +28,10 @@ def download_one(series) -> tuple[pd.DataFrame, str]:
                 df = fetch_ecb(identifier, start)
             elif series.source == "eurostat":
                 df = fetch_eurostat(identifier, start)
+            elif series.source == "bundesbank":
+                df = fetch_bundesbank(identifier, start)
+            elif series.source == "bdf":
+                df = fetch_bdf(identifier, start)
             elif series.availability == "first_release":
                 df = fetch_fred_first_release(identifier, start, series.transform)
             else:

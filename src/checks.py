@@ -41,6 +41,16 @@ from src.panel import apply_transform
 MAX_AGE = {"D": 10, "W": 21, "M": {"first_release": 75, "month_end+1": 100, "month_end+2": 130}}
 JUMP_THRESHOLD = 8   # a daily change larger than 8 standard deviations is reported
 
+# Officially missing observations: the staleness check then reports a warning (with the reason)
+# instead of stopping the pipeline. Narrow on purpose: one series, one missing period, and an
+# expiry date after which the check is blocking again if the gap has not been filled.
+KNOWN_GAPS = {
+    name: {"missing": pd.Timestamp("2026-10-01"), "expires": pd.Timestamp("2026-12-20"),
+           "reason": "BLS did not publish 12-month changes for October 2026 (October 2025 prices were "
+                     "never collected during the 2025 shutdown); November CPI due 10 Dec 2026"}
+    for name in ("US_CPI_YOY", "US_CORE_YOY", "US_CPI_YOY_LATEST", "US_CORE_YOY_LATEST")
+}
+
 
 def load_raw(name: str) -> pd.DataFrame | None:
     path = DATA_RAW / f"{name}.csv"
@@ -81,7 +91,14 @@ def check_series(series, today: pd.Timestamp) -> tuple[dict, list]:
     age = (today - raw["date"].max()).days
     row["age_days"] = age
     if age > limit:
-        issues.append((level, f"{series.name}: last observation {age} days old (limit {limit})"))
+        gap = KNOWN_GAPS.get(series.name)
+        known = (gap is not None and today <= gap["expires"]
+                 and raw["date"].max() == gap["missing"] - pd.DateOffset(months=1))
+        if known:
+            issues.append(("WARNING", f"{series.name}: last observation {age} days old (limit {limit}), "
+                                      f"known gap: {gap['reason']}"))
+        else:
+            issues.append((level, f"{series.name}: last observation {age} days old (limit {limit})"))
 
     # 4. release lags (true first releases only)
     if series.availability == "first_release" and "real_time" in raw:

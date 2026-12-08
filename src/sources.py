@@ -15,11 +15,13 @@ import time
 import pandas as pd
 import requests
 
-from src.config import FRED_API_KEY, START_DATE
+from src.config import BDF_API_KEY, FRED_API_KEY, START_DATE
 
 ECB_BASE_URL = "https://data-api.ecb.europa.eu/service/data"
 FRED_BASE_URL = "https://api.stlouisfed.org/fred/series/observations"
 EUROSTAT_BASE_URL = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data"
+BUNDESBANK_BASE_URL = "https://api.statistiken.bundesbank.de/rest/data"
+BDF_BASE_URL = "https://webstat.banque-france.fr/api/explore/v2.1/catalog/datasets"
 HEADERS = {"User-Agent": "sovereign-curve-lab (academic project)"}
 
 # Monthly macro data must start one year before the sample, so that
@@ -27,7 +29,7 @@ HEADERS = {"User-Agent": "sovereign-curve-lab (academic project)"}
 MACRO_START = str(pd.Timestamp(START_DATE).year - 2) + "-01-01"
 
 
-def http_get(url: str, params: dict, retries: int = 5) -> requests.Response:
+def http_get(url: str, params: dict, retries: int = 5, headers: dict | None = None) -> requests.Response:
     """
     GET with retries. The ECB server sometimes answers "504 Gateway Timeout" or hangs:
     we wait a little longer after each failed attempt (3 s, 6 s, 9 s...).
@@ -36,7 +38,8 @@ def http_get(url: str, params: dict, retries: int = 5) -> requests.Response:
     for attempt in range(1, retries + 1):
         try:
             # (10 s to connect, 45 s max between two pieces of data)
-            response = requests.get(url, params=params, headers=HEADERS, timeout=(10, 45))
+            response = requests.get(url, params=params, headers={**HEADERS, **(headers or {})},
+                                    timeout=(10, 45))
         except requests.RequestException as exc:
             if attempt == retries:
                 raise RuntimeError(f"network error ({type(exc).__name__})") from None
@@ -84,6 +87,51 @@ def fetch_eurostat(query: str, start: str) -> pd.DataFrame:
     out = pd.DataFrame({
         "date": pd.to_datetime([position_to_month[int(k)] for k in data["value"]]),
         "value": pd.to_numeric(list(data["value"].values()), errors="coerce"),
+    })
+    return out.dropna().sort_values("date").reset_index(drop=True)
+
+
+# --- Bundesbank (desk edition) ---------------------------------------------------
+def fetch_bundesbank(series_key: str, start: str) -> pd.DataFrame:
+    """
+    Download one Bundesbank series, e.g. "BBSIS/D.I.ZST.ZI.EUR.S1311.B.A604.R10XX.R.A.A._Z._Z.A"
+    (daily yield of German Federal securities, 10-year residual maturity, from the Svensson curve).
+    Free API, no key. The answer is SDMX-CSV; the separator can be ',' or ';'.
+    """
+    response = http_get(f"{BUNDESBANK_BASE_URL}/{series_key}", {"startPeriod": start},
+                        headers={"Accept": "application/vnd.sdmx.data+csv;version=1.0.0"})
+    time.sleep(1)
+    table = pd.read_csv(io.StringIO(response.text), sep=None, engine="python")
+    cols = {c.upper(): c for c in table.columns}
+    if "TIME_PERIOD" not in cols or "OBS_VALUE" not in cols:
+        raise RuntimeError("unexpected response (not a data file)")
+    out = pd.DataFrame({
+        "date": pd.to_datetime(table[cols["TIME_PERIOD"]], errors="coerce"),
+        "value": pd.to_numeric(table[cols["OBS_VALUE"]], errors="coerce"),   # '.' on holidays -> NaN
+    })
+    return out.dropna().sort_values("date").reset_index(drop=True)
+
+
+# --- Banque de France Webstat (desk edition) -------------------------------------
+def fetch_bdf(series_key: str, start: str) -> pd.DataFrame:
+    """
+    Download one Banque de France series, e.g. "FM.D.FR.EUR.FR2.BB.FRMOYTEC10.HSTA"
+    (daily French constant-maturity rate, 10 years). Needs a free key (BDF_API_KEY in .env),
+    sent in a header, never in the URL, so that it cannot appear in an error message.
+    """
+    if not BDF_API_KEY:
+        raise RuntimeError("no BDF_API_KEY in .env")
+    response = http_get(
+        f"{BDF_BASE_URL}/observations/exports/csv",
+        {"where": f'series_key="{series_key}" AND time_period_start>="{start}"',
+         "select": "time_period_start,obs_value", "delimiter": ","},
+        headers={"Authorization": f"Apikey {BDF_API_KEY}"})
+    table = pd.read_csv(io.StringIO(response.text))
+    if table.shape[1] < 2 or table.empty:
+        raise RuntimeError("no observations")
+    out = pd.DataFrame({
+        "date": pd.to_datetime(table.iloc[:, 0], errors="coerce"),
+        "value": pd.to_numeric(table.iloc[:, 1], errors="coerce"),
     })
     return out.dropna().sort_values("date").reset_index(drop=True)
 
