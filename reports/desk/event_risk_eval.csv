@@ -1,0 +1,5 @@
+series,n (all days),MSE gain % (all days),DM t (all days),n (event days),MSE gain % (event days),DM t (event days),passes
+EUR_2Y,3322,1.3,2.69,514,4.8,1.92,True
+EUR_10Y,3322,0.8,1.86,514,3.3,1.41,False
+US_2Y,3252,1.6,3.11,522,6.8,2.51,True
+US_10Y,3252,1.2,3.32,522,6.0,2.98,True
