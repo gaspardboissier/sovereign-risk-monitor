@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="wrap">
+  <section class="section">
+    <div class="section-head">
+      <h1>Where to issue on the curve</h1>
+      <p class="lede">For a debt management office or a supranational: which maturity is cheapest to borrow at today, compared with the rest of the curve, and does that last?</p>
+    </div>
+    <ul class="desk-points">{% for p in issue %}<li>{{ p }}</li>{% endfor %}</ul>
+  </section>
+  <section class="section">
+    <div class="section-head"><h2>Rich and cheap maturities {{ badge("pass") | safe }}</h2>
+      <p class="muted">Each maturity against a three-factor (level, slope, curvature) fit of the curve over the past two years, as a z-score. Rich (below zero) = the yield sits below the curve: a cheaper point to borrow. Tested 2010–2022: these gaps halve in about 1.4 months, out-of-sample R² +19% (U.S.) and +18.6% (France). "Rich" means rich versus this point's own recent history, not versus a theoretical curve.</p></div>
+    <div class="two-up">
+      {% for k in curve.rich_cheap %}<div><h3>{{ "U.S. Treasuries" if k == "US" else "France (TEC)" }}</h3><div class="chart short" data-chart="rc_{{ k }}" role="img" aria-label="Rich/cheap z-scores by maturity, {{ k }}"></div></div>{% endfor %}
+    </div>
+  </section>
+  <section class="section">
+    <div class="section-head"><h2>Carry and roll-down over three months {{ badge("desc") | safe }}</h2>
+      <p class="muted">What holding each maturity earns over three months if the curve does not move: carry over the 3-month rate plus roll-down along the curve, in bp. Negative when the curve is inverted: borrowing long then costs an issuer less than rolling short paper.</p></div>
+    <div class="table-scroll"><table><thead><tr><th>Maturity</th>{% for k in carry %}<th>{{ k }}</th>{% endfor %}</tr></thead><tbody>
+      {% for m in ["1Y", "2Y", "3Y", "5Y", "7Y", "10Y", "15Y", "20Y", "30Y"] %}<tr><td>{{ m }}</td>{% for k, rows in carry.items() %}{% set row = rows | selectattr("label", "equalto", m) | list %}<td>{% if row %}{{ signed(row[0].total, "", 1) }}{% endif %}</td>{% endfor %}</tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+  <section class="section">
+    <div class="section-head"><h2>Butterflies</h2>
+      <p class="muted">2s5s10s = 2×5Y − 2Y − 10Y; 5s10s30s = 2×10Y − 5Y − 30Y; z-score over one year. Tested: U.S. butterflies revert (half-life about 7 months); euro butterflies too slowly (over a year) to matter at one month: description only.</p></div>
+    <table><thead><tr><th>Curve</th><th>Butterfly</th><th>bp</th><th>z (1 year)</th></tr></thead><tbody>
+      {% for f in curve.flies %}<tr><td>{{ f.curve }}</td><td>{{ f.fly }}</td><td>{{ plain(f.bp) }}</td><td>{{ plain(f.z, 2) }}</td></tr>{% endfor %}
+    </tbody></table>
+  </section>
+  <section class="section">
+    <div class="section-head"><h2>What moves the curve</h2><p class="muted">Share of daily yield changes explained by the first three principal components, past two years.</p></div>
+    <table><thead><tr><th>Curve</th><th>Level</th><th>Slope</th><th>Curvature</th></tr></thead><tbody>
+      {% for p in curve.pca %}<tr><td>{{ p.curve }}</td><td>{{ plain(p.level) }}%</td><td>{{ plain(p.slope) }}%</td><td>{{ plain(p.curvature) }}%</td></tr>{% endfor %}
+    </tbody></table>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="wrap">
+  <section class="section">
+    <div class="section-head">
+      <h1>How far can it move?</h1>
+      <p class="lede">For a debt office before an auction, a supranational before a swap, a reserve manager before a rebalancing: the range of the next month, the dates that carry the most risk, and what happened the last times the market looked like this.</p>
+    </div>
+  </section>
+
+  <section class="section" id="ranges">
+    <div class="section-head"><h2>One-month ranges {{ badge_pass | safe }}</h2>
+      <p class="muted">Change over the next 20 business days, as of {{ as_of_long }}. Centre: the change priced by the forwards (zero for EURUSD and OAT–Bund). Width: past volatility (HAR model) times a factor calibrated on past forecast errors, so that 80% of past outcomes fell inside.</p></div>
+    <div class="table-scroll"><table class="ranges">
+      <thead><tr><th>Series</th><th>Level</th><th>Centre</th><th>80% range</th><th>90% range</th><th class="svgcol"></th><th>Past coverage, all weeks</th><th>Stressed weeks</th><th>Fixed width, stressed</th></tr></thead>
+      <tbody>{% for r in ranges %}<tr{% if not r.passes %} class="dim"{% endif %}>
+        <td>{{ r.label }}</td><td>{{ r.level_txt }}</td><td>{{ signed(r.centre, r.unit_txt) }}</td>
+        <td>{{ plain(r.low_80) }} / {{ signed(r.high_80, "") }}{{ r.unit_txt }}</td><td>{{ plain(r.low_90) }} / {{ signed(r.high_90, "") }}{{ r.unit_txt }}</td>
+        <td class="svgcol">{{ r.svg | safe }}</td>
+        <td>{{ plain(r.coverage_all) }}%</td><td>{{ plain(r.coverage_stress) }}%</td><td>{{ plain(r.coverage_stress_fixed) }}%</td></tr>{% endfor %}
+      </tbody></table></div>
+    <p class="chart-caption">Coverage of the 80% range, out of sample, Fridays 2011–2022. Rows in grey miss the pre-registered rule (80% ± 5 points in all weeks and in stressed weeks). The point for a client: a fixed-width range collapses to 50–66% in stressed weeks on rates, exactly when it is needed; the adaptive range widens by itself. Its known weakness: on euro short rates in stressed weeks it covered about 70%, not 80%.</p>
+  </section>
+
+  <section class="section" id="events">
+    <div class="section-head"><h2>Event days {{ badge_pass | safe }}</h2>
+      <p class="muted">How much bigger is the typical daily move on a scheduled event day, for the same recent volatility? Estimated 2004–2022; adding these dates to the volatility model improves the daily risk forecast out of sample on three of four series.</p></div>
+    <div class="two-up">
+      <div>
+        <h3>Upcoming</h3>
+        <table><thead><tr><th>Date</th><th>Event</th><th>Euro 2Y</th><th>Euro 10Y</th><th>U.S. 2Y</th><th>U.S. 10Y</th></tr></thead><tbody>
+        {% for e in events %}<tr><td>{{ e.day }}</td><td>{{ e.short }}</td>{% for k in ("EUR_2Y", "EUR_10Y", "US_2Y", "US_10Y") %}<td>{{ "%.1f"|format(e.moves[k].bp) }} bp{% if e.moves[k].next_day %}*{% endif %}</td>{% endfor %}</tr>{% endfor %}
+        </tbody></table>
+        <p class="chart-caption">Typical absolute move on the day given current volatility. *Next morning for the euro curve (the Fed decides after the European close).</p>
+      </div>
+      <div>
+        <h3>Multiplier against a quiet day</h3>
+        <table><thead><tr><th>Series</th><th>Quiet day</th><th>ECB</th><th>Fed</th><th>U.S. CPI</th><th>Payrolls</th></tr></thead><tbody>
+        {% for m in mult %}<tr{% if not m.passes %} class="dim"{% endif %}><td>{{ m.label }}</td><td>{{ "%.1f"|format(m.quiet) }} bp</td><td>×{{ "%.2f"|format(m.ECB) }}</td><td>×{{ "%.2f"|format(m.FOMC) }}</td><td>×{{ "%.2f"|format(m.US_CPI) }}</td><td>×{{ "%.2f"|format(m.US_NFP) }}</td></tr>{% endfor %}
+        </tbody></table>
+        <p class="chart-caption">The ECB moves the euro front end (×1.44 on the 2Y) but not U.S. rates; the Fed moves both, including the euro 10Y the next morning. U.S. CPI days mattered mostly in 2021–2022 and look modest averaged over 2004–2022.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="analogues">
+    <div class="section-head"><h2>The last times the market looked like this {{ badge_fail | safe }}</h2>
+      <p class="muted">The ten past days closest to {{ long_date(analogues.date) }} on rates, slopes, volatility, VIX, EURUSD momentum and the relative policy cycle, and what followed over one month. Tested: these analogues were no better than the plain historical distribution (0 of 7 variables). Context for a conversation, not a forecast.</p></div>
+    <div class="table-scroll"><table>
+      <thead><tr><th>Analogue</th><th>Euro 2Y</th><th>Euro 10Y</th><th>U.S. 2Y</th><th>U.S. 10Y</th><th>Euro 2s10s</th><th>U.S. 2s10s</th><th>EURUSD</th></tr></thead><tbody>
+      {% for a in analogues.analogues %}<tr><td>{{ long_date(a.date) }}</td>{% for k in ("EUR 2Y", "EUR 10Y", "US 2Y", "US 10Y", "EUR 2s10s", "US 2s10s") %}<td>{{ signed(a[k], " bp", 0) }}</td>{% endfor %}<td>{{ signed(a["EURUSD"], "%") }}</td></tr>{% endfor %}
+      <tr class="total"><td>Median</td>{% for k in ("EUR 2Y", "EUR 10Y", "US 2Y", "US 10Y", "EUR 2s10s", "US 2s10s") %}<td>{{ signed(analogues.median[k], " bp", 0) }}</td>{% endfor %}<td>{{ signed(analogues.median["EURUSD"], "%") }}</td></tr>
+    </tbody></table></div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+/* Desk edition: additions to style.css (same type, same colour roles). */
+.desk .band { background: var(--wash); padding: 2.2rem 0 3rem; }
+.note-hero { background: #0e1b33; color: #ffffff; padding: 2.4rem 0 2.2rem; }
+.note-hero .asof { color: #9fb0cc; font-size: 0.9rem; margin: 0 0 0.8rem; letter-spacing: 0.02em; }
+.note { margin: 0; padding-left: 1.4rem; max-width: 80ch; font-size: clamp(1.05rem, 1.6vw, 1.28rem); line-height: 1.45; }
+.note li { margin-bottom: 0.7rem; padding-left: 0.3rem; }
+.note li::marker { color: #7fa6ff; font-weight: 700; }
+.tiles.plain .tile { background: var(--wash); }
+.tile .foot { color: var(--ink-3); font-size: 0.82rem; margin: 0.8rem 0 0; }
+.tile .big .num { font-size: 2.2rem; font-weight: 650; font-stretch: 90%; }
+.tile .big .unit { color: var(--ink-2); }
+.x { color: var(--ink-3); font-size: 0.8em; }
+th.eur { color: var(--eur); } th.us { color: var(--us); }
+.range-line { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) 7.5rem; align-items: center; gap: 0.6rem; font-size: 0.88rem; padding: 0.2rem 0; }
+.rl-val { text-align: right; color: var(--ink-2); }
+.band-svg { display: block; width: 100%; height: auto; max-width: 300px; }
+td.svgcol, th.svgcol { width: 200px; min-width: 160px; }
+tr.dim td { color: var(--ink-3); }
+tr.total td { font-weight: 650; border-top: 1px solid var(--rule); }
+.plain-list { margin: 0; padding-left: 1.1rem; } .plain-list li { margin-bottom: 0.5rem; }
+.verdict { display: inline-block; font-size: 0.72rem; font-weight: 650; letter-spacing: 0.02em; padding: 0.18rem 0.55rem;
+  border-radius: 999px; vertical-align: middle; margin-left: 0.4rem; white-space: nowrap; }
+.verdict.pass { background: #e3f6e6; color: #0b7a1e; }
+.verdict.fail { background: #fde8e8; color: #a32020; }
+.verdict.desc { background: #eceff3; color: var(--ink-2); }
+.scorecard td { text-align: left; vertical-align: top; }
+.desk .site-nav { gap: 1.1rem; }
+@media (max-width: 640px) { .range-line { grid-template-columns: 1fr; } .rl-val { text-align: left; } }
+.scorecard th { text-align: left; }
+table.ranges td { white-space: nowrap; }

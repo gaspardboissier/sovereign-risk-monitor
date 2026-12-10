@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="note-hero">
+  <div class="wrap">
+    <p class="asof">Morning note · close of {{ as_of_long }}</p>
+    <ol class="note">
+      {% for s in note %}<li>{{ s }}</li>{% endfor %}
+    </ol>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap tiles">
+    <article class="tile" style="--s: 7">
+      <h3>Next scheduled events: typical move on the day</h3>
+      <table>
+        <thead><tr><th>Date</th><th>Event</th><th class="eur">Euro 2Y</th><th class="eur">Euro 10Y</th><th class="us">U.S. 2Y</th><th class="us">U.S. 10Y</th></tr></thead>
+        <tbody>
+        {% for e in events %}<tr><td>{{ e.day }}</td><td>{{ e.short }}</td>
+          {% for k in ("EUR_2Y", "EUR_10Y", "US_2Y", "US_10Y") %}<td>{{ "%.1f"|format(e.moves[k].bp) }} bp <span class="x">×{{ "%.2f"|format(e.moves[k].x) }}{% if e.moves[k].next_day %}*{% endif %}</span></td>{% endfor %}</tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      <p class="foot">Typical (median) absolute move on the day, given current volatility; ×: compared with a quiet day. *Fed decisions come after the European close: the euro curve moves the next morning. <a href="risk.html#events">Method and test</a></p>
+    </article>
+
+    <article class="tile" style="--s: 5">
+      <h3>One-month ranges, 80% (dark) and 90%</h3>
+      {% for r in key_ranges %}
+      <div class="range-line"><div class="rl-label">{{ r.label }} <span class="muted">{{ r.level_txt }}</span></div>{{ r.svg | safe }}
+        <div class="rl-val">{{ plain(r.low_80) }} / {{ signed(r.high_80, "") }}{{ r.unit_txt }}</div></div>
+      {% endfor %}
+      <p class="foot">Centre: the change priced by the forwards; width scales with current volatility. <a href="risk.html">All 12 series</a></p>
+    </article>
+
+    <article class="tile" style="--s: 6">
+      <h3>Where to issue</h3>
+      <ul class="plain-list">{% for p in issue %}<li>{{ p }}</li>{% endfor %}</ul>
+      <p class="foot">Rich = yield below a three-factor fit of the curve. Such gaps have halved in about six weeks on average since 2010, so a rich point is an opportunity now rather than later. <a href="curve.html">Curve page</a></p>
+    </article>
+
+    <article class="tile" style="--s: 6">
+      <h3>Reserves: U.S. Treasury hedged into euros</h3>
+      <div class="big"><span class="num">{{ signed(hedged.pickup.eur_aaa, "", 0) }}</span><span class="unit">bp versus euro AAA 10Y</span></div>
+      <p class="small">Hedge cost {{ plain(hedged.hedge_cost, 0) }} bp a year (3-month rate gap). Against the Bund {{ signed(hedged.pickup.bund, " bp", 0) }}, against the OAT {{ signed(hedged.pickup.oat, " bp", 0) }}.
+        EURUSD stands {{ signed(fx.gap_pct, "%") }} from where rates put it, a gap that has not historically closed within a month.</p>
+      <p class="foot"><a href="reserves.html">Reserves page</a></p>
+    </article>
+  </div>
+</section>
+{% endblock %}

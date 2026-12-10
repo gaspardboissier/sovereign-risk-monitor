@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="wrap">
+  <section class="section">
+    <div class="section-head">
+      <h1>What works, and what does not</h1>
+      <p class="lede">Each tool had its test and its pass mark written down before it was run, then was evaluated out of sample on 2010–2022. The pattern is consistent: the size of the next move can be forecast, its direction cannot. Failed tools stay on the site, labelled as context.</p>
+    </div>
+    <div class="table-scroll"><table class="scorecard">
+      <thead><tr><th>Tool</th><th>Verdict</th><th>Result</th><th>Limit</th></tr></thead><tbody>
+      {% for t in scorecard %}<tr><td><a href="{{ t.page }}">{{ t.tool }}</a></td><td>{{ badge(t.kind) | safe }}</td><td>{{ t.result }}</td><td>{{ t.limit }}</td></tr>{% endfor %}
+    </tbody></table></div>
+    <p class="chart-caption">Test rules and their dated changes: docs/preregistration.md in the project repository. The years 2023–2026 are held out for a single final test.</p>
+  </section>
+</div>
+{% endblock %}

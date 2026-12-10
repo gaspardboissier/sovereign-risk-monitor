@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="wrap">
+  <section class="section">
+    <div class="section-head">
+      <h1>The tone of ECB and Fed statements</h1>
+      <p class="lede">Was the last statement more hawkish or more dovish than the one before? Scored with a published lexicon, fixed before reading any statement.</p>
+    </div>
+    <div class="tiles plain">
+      {% for b, name in (("ECB", "ECB"), ("FOMC", "Fed")) %}<article class="tile" style="--s: 6"><h3>{{ name }}, {{ long_date(tone[b].date) }}</h3>
+        <div class="big"><span class="num">{{ plain(tone[b].score, 2) }}</span><span class="unit">score ({{ signed(tone[b].change, "", 2) }} since the previous meeting)</span></div>
+        <p class="small">{{ tone[b].hawkish }} hawkish and {{ tone[b].dovish }} dovish phrases.</p></article>{% endfor %}
+    </div>
+  </section>
+  <section class="section">
+    <div class="section-head"><h2>History {{ badge("fail") | safe }}</h2>
+      <p class="muted">Tested on 2010–2022 meetings: a change in tone does not explain the same-day move of the 2-year yield, for the ECB or the Fed. The lexicon was built for long Swedish central bank minutes; {{ tone.FOMC.no_phrase }} of {{ tone.FOMC.meetings }} short Fed statements contain none of its phrases, and describing high inflation is not the same as signalling a hike. Shown as description only.</p></div>
+    <div class="chart" data-chart="tone" role="img" aria-label="Tone score of ECB and Fed statements since 2004"></div>
+  </section>
+</div>
+{% endblock %}

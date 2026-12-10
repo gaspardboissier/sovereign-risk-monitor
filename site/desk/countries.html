@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="wrap">
+  <section class="section">
+    <div class="section-head">
+      <h1>OAT, BTP and Bonos against the Bund</h1>
+      <p class="lede">Where each 10-year spread stands against its history since 2004, and how far the OAT–Bund spread can move over a month.</p>
+    </div>
+    <div class="tiles plain">
+      {% for m in sp.monthly %}<article class="tile" style="--s: 4"><h3>{{ m.country }} – Bund 10Y</h3>
+        <div class="big"><span class="num">{{ plain(m.bp, 0) }}</span><span class="unit">bp</span></div>
+        <p class="small">ECB monthly average, {{ m.month }}. Higher than in {{ m.percentile }}% of months since 2004 (range {{ plain(m.min, 0) }} to {{ plain(m.max, 0) }} bp). {{ signed(m.change_1m, " bp", 0) }} on the month.</p></article>{% endfor %}
+    </div>
+  </section>
+  <section class="section">
+    <div class="section-head"><h2>Daily OAT–Bund and its one-month range {{ badge("pass") | safe }}</h2>
+      <p class="muted">Daily: {{ plain(sp.oat_daily_bp, 0) }} bp on {{ long_date(sp.oat_daily_date) }}, {{ signed(sp.oat_change_1w, " bp", 0) }} on the week. 80% range for the next month: {{ plain(oat_range.low_80) }} / {{ signed(oat_range.high_80, " bp") }} (tested: 81% coverage in all weeks, 83% in stressed weeks). The daily spread compares the French TEC with the Bundesbank's fitted curve; its changes track the ECB series closely (correlation {{ sp.crosscheck_corr }}), but its level runs about {{ plain(-sp.crosscheck_bias, 0) }} bp below, so the level shown above is the ECB's.</p></div>
+    <div class="chart" data-chart="spreads" role="img" aria-label="10-year spreads against Germany, monthly since 2004"></div>
+  </section>
+</div>
+{% endblock %}
