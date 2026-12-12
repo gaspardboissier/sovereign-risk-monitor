@@ -34,7 +34,8 @@ HOLD_OUT_MODE = True
 DEV_AS_OF = pd.Timestamp("2022-12-30")
 OUT = PROJECT_ROOT / "site_data" / "desk"
 REPORTS = PROJECT_ROOT / "reports" / "desk"
-CALENDAR = PROJECT_ROOT / "data" / "events" / "calendar.csv"
+CALENDAR = PROJECT_ROOT / "data" / "events" / "calendar.csv"            # past events, built by src/desk/events.py
+SCHEDULED = PROJECT_ROOT / "data" / "events" / "scheduled.csv"          # forward calendars, copied by hand
 LEVELS = (0.8, 0.9)
 EVENT_NAMES = {"ECB": "ECB monetary policy meeting", "FOMC": "FOMC decision",
                "US_CPI": "U.S. CPI release", "US_NFP": "U.S. employment report"}
@@ -102,9 +103,33 @@ def ranges_block(panel: pd.DataFrame, as_of: pd.Timestamp) -> list:
 
 
 # --- tool 1b: upcoming events and the typical move ------------------------------------------
-def events_block(as_of: pd.Timestamp) -> dict:
+def all_events() -> pd.DataFrame:
+    """Past calendar plus the official forward calendars (ECB, Fed, BLS), one row per (date, event).
+    scheduled.csv is copied by hand from the official pages (its source column says which), because
+    the ECB page lists future meetings but the past-calendar builder reads past ones only, and the
+    CPI and payroll dates of calendar.csv come from data already published.
+    Left out on purpose: the FOMC meeting of 26-27 Oct 2027, which the Fed announced (12 Nov 2026)
+    as a strategy discussion without a policy decision, like the unscheduled meetings excluded
+    from calendar.csv."""
     cal = pd.read_csv(CALENDAR, parse_dates=["date"])
-    upcoming = cal[(cal["date"] > as_of) & (cal["date"] <= as_of + pd.Timedelta(days=EVENT_HORIZON_DAYS))]
+    sched = pd.read_csv(SCHEDULED, parse_dates=["date"])[["date", "event"]]
+    return pd.concat([cal, sched]).drop_duplicates(["date", "event"]).sort_values("date").reset_index(drop=True)
+
+
+def check_forward_calendar(events: pd.DataFrame, as_of: pd.Timestamp) -> None:
+    """Every event type must have a known date within the next 70 days (the longest normal gap
+    between two meetings is about 7 weeks); otherwise scheduled.csv needs its next year added."""
+    for ev in event_risk.EVENTS:
+        nxt = events[(events["event"] == ev) & (events["date"] > as_of)]["date"]
+        if nxt.empty or nxt.iloc[0] > as_of + pd.Timedelta(days=70):
+            print(f"WARNING: no {ev} date in the next 70 days: update data/events/scheduled.csv")
+
+
+def events_block(as_of: pd.Timestamp) -> dict:
+    cal = pd.read_csv(CALENDAR, parse_dates=["date"])           # the evaluated sample, as in tool 1b
+    events = all_events()
+    check_forward_calendar(events, as_of)
+    upcoming = events[(events["date"] > as_of) & (events["date"] <= as_of + pd.Timedelta(days=EVENT_HORIZON_DAYS))]
     verdict = pd.read_csv(REPORTS / "event_risk_eval.csv").set_index("series")["passes"]
     typical = {}
     for name in event_risk.SERIES:
