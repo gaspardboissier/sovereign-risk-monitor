@@ -20,10 +20,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 
+from src.desk import period
 from src.config import DATA_PROCESSED, PROJECT_ROOT
 
 OUT = PROJECT_ROOT / "reports" / "desk"
-LAST_DAY = pd.Timestamp("2022-12-30")
+LAST_DAY = period.END                  # dev: 2022 only
 EUR_10Y = {"EUR AAA": "EUR_10Y", "Bund": "DE_10Y", "OAT": "FR_10Y"}
 
 
@@ -64,16 +65,15 @@ def plot(d: pd.DataFrame) -> None:
     ax[1].set_ylabel("bp"); ax[1].set_title("Pick-up of a hedged UST over the Bund", loc="left")
     fig.text(0.99, 0.01, "Hedge cost approximated by U.S. 3M minus EUR AAA 3M government rates (no cross-currency basis).",
              ha="right", fontsize=7, color="grey")
-    fig.tight_layout(); fig.savefig(OUT / "hedged.png", dpi=130); plt.close(fig)
+    fig.tight_layout(); fig.savefig(period.out_file("hedged.png"), dpi=130); plt.close(fig)
 
 
 def main() -> None:
     panel = pd.read_csv(DATA_PROCESSED / "panel_daily.csv", index_col=0, parse_dates=True)
     d = build(panel)
-    OUT.mkdir(parents=True, exist_ok=True)
-    d.round(2).to_csv(OUT / "hedged_daily.csv")
+    d.round(2).to_csv(period.out_file("hedged_daily.csv"))
     s = summary(d)
-    s.to_csv(OUT / "hedged_summary.csv", index=False)
+    s.to_csv(period.out_file("hedged_summary.csv"), index=False)
     plot(d)
     pd.set_option("display.width", 170)
     print(s.to_string(index=False))

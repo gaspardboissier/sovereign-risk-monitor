@@ -22,18 +22,18 @@ import numpy as np
 import pandas as pd
 from sklearn.linear_model import LinearRegression
 
-from src.config import DATA_PROCESSED, PROJECT_ROOT
+from src.config import DATA_PROCESSED
+from src.desk import period
 from src.expectations import implied_leg
 from src.features import HORIZON, slopes
-from src.models import DEV_END, PURGE, TEST_YEARS, split
+from src.models import PURGE, split
 from src.risk import HAR, volatility_columns
 from src.variants import MATURITIES, implied_slope_change
 
-OUT = PROJECT_ROOT / "reports" / "desk"
 LEVELS = (0.8, 0.9)
 DECISION_LEVEL = 0.8          # pass/fail is judged at the level shown on the site
 TOLERANCE = 5.0               # coverage must be within +/- 5 points of the target level
-LAST_ROW = DEV_END - PURGE    # 2 Dec 2022: last Friday whose 1-month outcome ends in 2022
+LAST_ROW = period.END - PURGE  # dev: 2 Dec 2022, the last Friday whose 1-month outcome ends in 2022
 H = 1 / 12                    # one month, in years, for the forwards
 
 # Curves used for the forwards: {maturity in years: panel column}. Germany and France have no
@@ -78,7 +78,7 @@ def weekly(level: pd.Series, centre: pd.Series) -> pd.DataFrame:
 def har_out_of_sample(d: pd.DataFrame) -> pd.Series:
     """HAR volatility forecast (daily, same unit as the series), one refit per test year."""
     preds = []
-    for year in TEST_YEARS:
+    for year in period.WALK_FORWARD_YEARS:
         train, test = split(d, year)
         train = train.dropna(subset=["target_log_rv"])
         if test.empty or len(train) < 100:
@@ -96,7 +96,7 @@ def evaluate(name: str, d: pd.DataFrame, unit: str) -> list:
     rows = []
     for level in LEVELS:
         parts = []
-        for year in range(2011, 2023):
+        for year in period.COVERAGE_YEARS:
             start = pd.Timestamp(f"{year}-01-01")
             past = d[d.index < start - PURGE]             # outcomes known before the year starts
             test = d[d.index.year == year].copy()
@@ -135,18 +135,17 @@ def verdict(table: pd.DataFrame) -> pd.DataFrame:
 
 
 def main() -> None:
-    panel = pd.read_csv(DATA_PROCESSED / "panel_daily.csv", index_col=0, parse_dates=True)
+    panel = period.cut(pd.read_csv(DATA_PROCESSED / "panel_daily.csv", index_col=0, parse_dates=True))
     rows = []
     for name, (level, centre, unit) in series_table(panel).items():
         rows += evaluate(name, weekly(level, centre), unit)
     table = pd.DataFrame(rows)
-    OUT.mkdir(parents=True, exist_ok=True)
-    table.to_csv(OUT / "ranges_eval.csv", index=False)
+    table.to_csv(period.out_file("ranges_eval.csv"), index=False)
     v = verdict(table)
-    v.to_csv(OUT / "ranges_verdict.csv", index=False)
+    v.to_csv(period.out_file("ranges_verdict.csv"), index=False)
 
     pd.set_option("display.width", 160)
-    print("Coverage (%) and average width, out of sample 2011-2022, Fridays\n")
+    print(f"Coverage (%) and average width, out of sample {period.COVERAGE_YEARS[0]}-{period.COVERAGE_YEARS[-1]}, Fridays\n")
     print(table.to_string(index=False))
     print("\nPre-registered decision at 80% (within +/- 5 points on all AND volatile weeks):\n")
     print(v.to_string(index=False))

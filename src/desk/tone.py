@@ -25,13 +25,14 @@ import numpy as np
 import pandas as pd
 
 from src.config import DATA_RAW, PROJECT_ROOT
+from src.desk import period
 from src.desk.event_risk import robust_ols
 from src.sources import fetch_fred
 
 OUT = PROJECT_ROOT / "reports" / "desk"
 TEXTS = DATA_RAW / "statements"
-LAST_DAY = pd.Timestamp("2022-12-31")              # course hold-out untouched
-FIRST_TEST = pd.Timestamp("2010-01-01")
+LAST_DAY = period.END                              # dev: 31 Dec 2022, course hold-out untouched
+FIRST_TEST = period.FIRST_REPORT                   # dev: 2010
 
 # Nouns as word sequences (stems: a word "starts with" the stem). "oil price" is tried first.
 NOUNS = [("oil", "price"), ("cyclical", "position"), ("inflation",), ("growth",), ("price",),
@@ -113,8 +114,7 @@ def r2(y, X):
 def main() -> None:
     s = market_and_decisions(scores())
     s = s[s["date"] <= LAST_DAY]
-    OUT.mkdir(parents=True, exist_ok=True)
-    s.drop(columns=["examples"]).round(4).to_csv(OUT / "tone_scores.csv", index=False)
+    s.drop(columns=["examples"]).round(4).to_csv(period.out_file("tone_scores.csv"), index=False)
     rows = []
     for bank in ("ECB", "FOMC"):
         d = s[(s["bank"] == bank) & (s["date"] >= FIRST_TEST)].dropna(
@@ -131,7 +131,7 @@ def main() -> None:
                      "R2 gained by tone (pp)": round(gain, 1),
                      "passes": bool(beta[1] > 0 and beta[1] / se[1] > 1.65)})
     ev = pd.DataFrame(rows)
-    ev.to_csv(OUT / "tone_eval.csv", index=False)
+    ev.to_csv(period.out_file("tone_eval.csv"), index=False)
 
     fig, ax = plt.subplots(figsize=(10, 4))
     for bank, col in (("ECB", "#2456d6"), ("FOMC", "#e0691f")):
@@ -139,7 +139,7 @@ def main() -> None:
         ax.plot(b["date"], b["score"].rolling(3, min_periods=1).mean(), color=col, label=f"{bank} (3-meeting average)")
     ax.axhline(0, color="grey", lw=0.6); ax.set_ylim(-1.05, 1.05); ax.legend(frameon=False)
     ax.set_title("Hawkish (+1) / dovish (-1) tone of policy statements, published lexicon", loc="left")
-    fig.tight_layout(); fig.savefig(OUT / "tone.png", dpi=130); plt.close(fig)
+    fig.tight_layout(); fig.savefig(period.out_file("tone.png"), dpi=130); plt.close(fig)
 
     pd.set_option("display.width", 200)
     print(ev.to_string(index=False))

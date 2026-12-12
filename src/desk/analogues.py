@@ -21,14 +21,13 @@ How to run (project root):  .venv/bin/python -m src.desk.analogues
 import numpy as np
 import pandas as pd
 
-from src.config import DATA_PROCESSED, PROJECT_ROOT
+from src.config import DATA_PROCESSED
+from src.desk import period
 from src.features import HORIZON, slopes
-from src.models import DEV_END, PURGE, newey_west_t
+from src.models import PURGE, newey_west_t
 
-OUT = PROJECT_ROOT / "reports" / "desk"
 K, MIN_GAP = 10, 20
-FIRST_TEST, LAST_ROW = pd.Timestamp("2010-01-01"), DEV_END - PURGE   # hold-out untouched
-EXAMPLE_DATE = pd.Timestamp("2022-12-02")                           # last evaluated Friday
+FIRST_TEST, LAST_ROW = period.FIRST_REPORT, period.END - PURGE      # dev: 2010 to 2 Dec 2022
 STATE = ["EUR 2Y", "US 2Y", "EUR 2s10s", "US 2s10s", "EUR 10Y rvol", "US 10Y rvol",
          "log VIX", "EURUSD 3m chg", "policy cycle 6m"]
 OUTCOMES = ["EUR 2Y", "EUR 10Y", "US 2Y", "US 10Y", "EUR 2s10s", "US 2s10s", "EURUSD"]
@@ -82,7 +81,7 @@ def crps(sample: np.ndarray, y: float) -> float:
 
 
 def main() -> None:
-    panel = pd.read_csv(DATA_PROCESSED / "panel_daily.csv", index_col=0, parse_dates=True)
+    panel = period.cut(pd.read_csv(DATA_PROCESSED / "panel_daily.csv", index_col=0, parse_dates=True))
     state, outcome = tables(panel)
     fridays = state.index[(state.index.day_of_week == 4) & (state.index >= FIRST_TEST)
                           & (state.index <= LAST_ROW)]
@@ -109,22 +108,22 @@ def main() -> None:
                    "gain %": round(100 * d.mean() / res[f"{v}|uncond"].mean(), 1),
                    "DM t": round(t_stat, 2), "passes": t_stat > 1.65})
     ev = pd.DataFrame(ev)
-    OUT.mkdir(parents=True, exist_ok=True)
-    ev.to_csv(OUT / "analogues_eval.csv", index=False)
+    ev.to_csv(period.out_file("analogues_eval.csv"), index=False)
 
-    chosen, _ = neighbours(state, EXAMPLE_DATE)
+    example_date = fridays[-1]                                  # last evaluated Friday (dev: 2 Dec 2022)
+    chosen, _ = neighbours(state, example_date)
     ex = outcome.loc[chosen].round(1)
     ex.index = ex.index.strftime("%Y-%m-%d")
     ex.loc["median"] = outcome.loc[chosen].median().round(1)
-    ex.to_csv(OUT / "analogues_example.csv")
+    ex.to_csv(period.out_file("analogues_example.csv"))
 
     pd.set_option("display.width", 160)
-    print("Out of sample 2010-2022 (Fridays): CRPS of 10 analogues vs unconditional distribution\n")
+    print(f"Out of sample {period.LABEL} (Fridays): CRPS of 10 analogues vs unconditional distribution\n")
     print(ev.to_string(index=False))
     n = int(ev["passes"].sum())
     print(f"\n{n}/7 variables pass -> tool 1c is {'a FORECAST' if n >= 4 else 'NARRATIVE CONTEXT only'} "
           f"(pre-registered rule: at least 4 of 7).")
-    print(f"\nExample, {EXAMPLE_DATE.date()}: the 10 analogues and what followed over 20 business days\n")
+    print(f"\nExample, {example_date.date()}: the 10 analogues and what followed over 20 business days\n")
     print(ex.to_string())
 
 

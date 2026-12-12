@@ -24,3 +24,6 @@ _site/
 
 # Personal revision notes (not part of the project deliverable)
 Claude outputs/
+
+# Dry runs of the hold-out code path (src/desk/period.py)
+reports/desk/dryrun/

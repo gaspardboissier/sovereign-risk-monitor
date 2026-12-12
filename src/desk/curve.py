@@ -26,12 +26,13 @@ import pandas as pd
 
 from src.config import DATA_PROCESSED, PROJECT_ROOT
 from src.features import HORIZON
-from src.models import DEV_END, NW_LAGS, PURGE, TEST_YEARS, r2_oos
+from src.desk import period
+from src.models import NW_LAGS, PURGE, r2_oos
 from src.variants import zero_rate
 
 OUT = PROJECT_ROOT / "reports" / "desk"
 WINDOW, FLY_WINDOW, N_PC = 504, 252, 3
-LAST_DAY, LAST_ROW = pd.Timestamp("2022-12-30"), DEV_END - PURGE      # hold-out untouched
+LAST_DAY, LAST_ROW = period.END, period.END - PURGE                  # dev: 2022 only, hold-out untouched
 CURVES = {
     "EUR AAA": {0.25: "EUR_3M", 1: "EUR_1Y", 2: "EUR_2Y", 5: "EUR_5Y", 10: "EUR_10Y", 30: "EUR_30Y"},
     "US": {0.25: "US_3M", 1: "US_1Y", 2: "US_2Y", 3: "US_3Y", 5: "US_5Y", 7: "US_7Y", 10: "US_10Y",
@@ -125,10 +126,10 @@ def pooled_test(name: str, values: pd.DataFrame) -> dict:
                                   "y": v.shift(-4).values - v.values}))    # 4 Fridays = 20 days
     p = pd.concat(long).dropna().reset_index(drop=True)      # unique row labels across items
     p = p[p["date"] <= LAST_ROW]
-    ins = p[p["date"] >= pd.Timestamp("2010-01-01")]
+    ins = p[p["date"] >= period.FIRST_REPORT]
     beta, se = driscoll_kraay(ins["y"].values, ins["x"].values, ins["date"].values, NW_LAGS)
     preds = []
-    for year in TEST_YEARS:
+    for year in period.WALK_FORWARD_YEARS:
         start = pd.Timestamp(f"{year}-01-01")
         train = p[p["date"] < start - PURGE]
         test = p[(p["date"] >= start) & (p["date"] < pd.Timestamp(f"{year + 1}-01-01"))]
@@ -137,17 +138,17 @@ def pooled_test(name: str, values: pd.DataFrame) -> dict:
         b = np.polyfit(train["x"], train["y"], 1)
         preds.append(pd.Series(np.polyval(b, test["x"]), index=test.index))
     f = pd.concat(preds)
+    f = f[p.loc[f.index, "date"].dt.year.isin(period.REPORT_YEARS)]
     r2 = r2_oos(p.loc[f.index, "y"], f)
     slope, t = beta[1], beta[1] / se[1]
-    return {"test": name, "items": values.shape[1], "observations (2010-2022)": len(ins),
+    return {"test": name, "items": values.shape[1], f"observations ({period.LABEL})": len(ins),
             "slope per 20 days": round(slope, 3), "t (Driscoll-Kraay)": round(t, 2),
             "half-life (months)": round(np.log(2) / -np.log(1 + slope), 1) if -1 < slope < 0 else None,
             "R2 OOS vs no change %": round(r2, 1), "passes": bool(slope < 0 and t < -1.65 and r2 > 0)}
 
 
 def main() -> None:
-    panel = pd.read_csv(DATA_PROCESSED / "panel_daily.csv", index_col=0, parse_dates=True)
-    OUT.mkdir(parents=True, exist_ok=True)
+    panel = period.cut(pd.read_csv(DATA_PROCESSED / "panel_daily.csv", index_col=0, parse_dates=True))
     pca_rows, rc_rows, fly_rows, carry_rows, tests = [], [], [], [], []
 
     for name in CURVES:
@@ -156,7 +157,7 @@ def main() -> None:
         last = h.iloc[-1]
         pca_rows.append({"curve": name, "as of": h.index[-1].date(),
                          **{k: round(v, 1) for k, v in last.items()},
-                         **{f"{k} (2006-2022 avg)": round(v, 1) for k, v in h.mean().items()}})
+                         **{f"{k} (2006-{LAST_DAY.year} avg)": round(v, 1) for k, v in h.mean().items()}})
         f = flies(c)
         z = (f - f.rolling(FLY_WINDOW).mean()) / f.rolling(FLY_WINDOW).std()
         for fly in f.columns:
@@ -177,11 +178,12 @@ def main() -> None:
                                 "reading for an issuer": "rich: cheap to issue" if zr[m] < -1
                                 else ("cheap: expensive to issue" if zr[m] > 1 else "in line")})
 
-    sets = {"curve_pca.csv": pca_rows, "curve_richcheap_2022-12-30.csv": rc_rows,
-            "curve_flies_2022-12-30.csv": fly_rows, "curve_meanrev_eval.csv": tests}
+    last = curve_bp(panel, "US").index[-1].strftime("%Y-%m-%d")       # dev: 2022-12-30
+    sets = {"curve_pca.csv": pca_rows, f"curve_richcheap_{last}.csv": rc_rows,
+            f"curve_flies_{last}.csv": fly_rows, "curve_meanrev_eval.csv": tests}
     for fname, rows in sets.items():
-        pd.DataFrame(rows).to_csv(OUT / fname, index=False)
-    pd.concat(carry_rows).to_csv(OUT / "curve_carry_roll_2022-12-30.csv", index=False)
+        pd.DataFrame(rows).to_csv(period.out_file(fname), index=False)
+    pd.concat(carry_rows).to_csv(period.out_file(f"curve_carry_roll_{last}.csv"), index=False)
 
     pd.set_option("display.width", 190)
     for title, rows in (("3a PCA of daily changes (2-year window)", pca_rows),

@@ -28,11 +28,11 @@ import pandas as pd
 from src.config import DATA_PROCESSED, PROJECT_ROOT
 from src.expectations import ols_hac
 from src.features import HORIZON, slopes
-from src.models import DEV_END, NW_LAGS, PURGE, TEST_YEARS, r2_oos, split
+from src.desk import period
+from src.models import NW_LAGS, PURGE, r2_oos, split
 
-OUT = PROJECT_ROOT / "reports" / "desk"
 WINDOW = 504
-LAST_ROW = DEV_END - PURGE            # 2 Dec 2022: last Friday whose outcome ends in 2022
+LAST_ROW = period.END - PURGE         # dev: 2 Dec 2022, the last Friday whose outcome ends in 2022
 REGRESSORS = ["2Y spread", "10Y spread", "EUR 2s10s", "US 2s10s", "log VIX", "log Brent"]
 
 
@@ -66,7 +66,7 @@ def rolling_gap(x: pd.DataFrame) -> pd.DataFrame:
 
 
 def main() -> None:
-    panel = pd.read_csv(DATA_PROCESSED / "panel_daily.csv", index_col=0, parse_dates=True)
+    panel = period.cut(pd.read_csv(DATA_PROCESSED / "panel_daily.csv", index_col=0, parse_dates=True))
     x = inputs(panel)
     g = rolling_gap(x)
     log_fx = np.log(panel["EURUSD"]).reindex(g.index)
@@ -74,28 +74,29 @@ def main() -> None:
     g["gap used"] = g["gap %"].shift(1)                              # known before the 14:15 fix
     w = g[(g.index.day_of_week == 4) & (g.index <= LAST_ROW)].dropna(subset=["gap used", "outcome"])
 
-    ins = ols_hac(w["outcome"].values, w["gap used"].values, NW_LAGS)
+    wi = w if period.PERIOD == "dev" else w[w.index >= period.FIRST_REPORT]   # dev: all 2006-2022 Fridays
+    ins = ols_hac(wi["outcome"].values, wi["gap used"].values, NW_LAGS)
     preds = []
-    for year in TEST_YEARS:
+    for year in period.WALK_FORWARD_YEARS:
         train, test = split(w, year)
         if len(train) < 52:
             continue
         b = np.polyfit(train["gap used"], train["outcome"], 1)
         preds.append(pd.Series(np.polyval(b, test["gap used"]), index=test.index))
     f = pd.concat(preds)
+    f = f[f.index.year.isin(period.REPORT_YEARS)]
     y = w.loc[f.index, "outcome"]
     r2 = r2_oos(y, f)
     hit = ((np.sign(f) == np.sign(y))[y != 0]).mean()
     passes = ins["beta"] < 0 and ins["t(beta=0)"] < -1.65 and r2 > 0
     ev = pd.DataFrame([{"in-sample Fridays": ins["n"], "slope (% per % of gap)": round(ins["beta"], 3),
                         "t (NW 8)": round(ins["t(beta=0)"], 2), "R2 in sample %": round(ins["R2 (%)"], 1),
-                        "OOS Fridays 2010-2022": len(f), "R2 OOS vs no change %": round(r2, 1),
+                        f"OOS Fridays {period.LABEL}": len(f), "R2 OOS vs no change %": round(r2, 1),
                         "direction hit %": round(100 * hit, 1), "passes": passes}])
-    OUT.mkdir(parents=True, exist_ok=True)
-    ev.to_csv(OUT / "fx_rates_eval.csv", index=False)
-    g[g.index <= pd.Timestamp("2022-12-30")].drop(columns=["outcome"]).round(4).to_csv(OUT / "fx_rates_daily.csv")
+    ev.to_csv(period.out_file("fx_rates_eval.csv"), index=False)
+    g.drop(columns=["outcome"]).round(4).to_csv(period.out_file("fx_rates_daily.csv"))
 
-    d = g[g.index <= pd.Timestamp("2022-12-30")]
+    d = g
     fig, ax = plt.subplots(2, 1, figsize=(10, 6.5), sharex=True)
     ax[0].plot(d.index, d["EURUSD"], color="#333333", lw=0.9, label="EURUSD")
     ax[0].plot(d.index, d["rates-implied EURUSD"], color="#2456d6", lw=0.9, label="rates-implied (rolling 2y)")
@@ -104,13 +105,13 @@ def main() -> None:
     ax[1].set_ylabel("%"); ax[1].set_title("Gap (EURUSD minus rates-implied)", loc="left")
     fig.text(0.99, 0.01, "Regression in levels: description of co-movement, not an economic fair value.",
              ha="right", fontsize=7, color="grey")
-    fig.tight_layout(); fig.savefig(OUT / "fx_rates.png", dpi=130); plt.close(fig)
+    fig.tight_layout(); fig.savefig(period.out_file("fx_rates.png"), dpi=130); plt.close(fig)
 
     pd.set_option("display.width", 170)
     print(ev.to_string(index=False))
     print(f"\nTool 2b {'PASSES' if passes else 'FAILS'} the pre-registered rule "
           f"(slope < 0, t < -1.65 and R2 OOS > 0).")
-    print(f"Gap on 30 Dec 2022: {d['gap %'].iloc[-1]:+.1f}% (z = {d['gap z'].iloc[-1]:+.1f}); "
+    print(f"Gap on {d.index[-1].date()}: {d['gap %'].iloc[-1]:+.1f}% (z = {d['gap z'].iloc[-1]:+.1f}); "
           f"typical size: median |gap| {d['gap %'].abs().median():.1f}%.")
 
 

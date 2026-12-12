@@ -18,10 +18,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+from src.desk import period
 from src.config import DATA_RAW, PROJECT_ROOT
 
 OUT = PROJECT_ROOT / "reports" / "desk"
-LAST_DAY = pd.Timestamp("2022-12-30")
+LAST_DAY = period.END                  # dev: 2022 only
 
 
 def raw(name: str) -> pd.Series:
@@ -61,9 +62,8 @@ def main() -> None:
                         "correlation of monthly changes": round(both.diff().corr().iloc[0, 1], 3)}])
     by_year = diff.groupby(diff.index.year).mean().round(1)
 
-    OUT.mkdir(parents=True, exist_ok=True)
-    summary.to_csv(OUT / "spreads_summary.csv", index=False)
-    cc.to_csv(OUT / "spreads_crosscheck.csv", index=False)
+    summary.to_csv(period.out_file("spreads_summary.csv"), index=False)
+    cc.to_csv(period.out_file("spreads_crosscheck.csv"), index=False)
 
     fig, ax = plt.subplots(figsize=(10, 4.5))
     dd = daily[daily.index <= LAST_DAY]
@@ -74,7 +74,7 @@ def main() -> None:
                 label=f"{name} - Bund, monthly (ECB)")
     ax.set_ylabel("bp"); ax.legend(frameon=False, fontsize=8)
     ax.set_title("10-year spreads versus Germany", loc="left")
-    fig.tight_layout(); fig.savefig(OUT / "spreads.png", dpi=130); plt.close(fig)
+    fig.tight_layout(); fig.savefig(period.out_file("spreads.png"), dpi=130); plt.close(fig)
 
     pd.set_option("display.width", 180)
     print(summary.to_string(index=False))

@@ -24,15 +24,15 @@ import pandas as pd
 from sklearn.linear_model import LinearRegression
 
 from src.config import DATA_RAW, PROJECT_ROOT
-from src.models import TEST_YEARS, newey_west_t, split
+from src.desk import period
+from src.models import newey_west_t, split
 
-OUT = PROJECT_ROOT / "reports" / "desk"
 CALENDAR = PROJECT_ROOT / "data" / "events" / "calendar.csv"
 SERIES = ["EUR_2Y", "EUR_10Y", "US_2Y", "US_10Y"]
 EVENTS = ["ECB", "FOMC", "US_CPI", "US_NFP"]
 AFTER_EUROPEAN_CLOSE = {"FOMC"}       # enters the EUR model on the next EUR trading day
 FLOOR_BP = 0.5
-LAST_DAY = pd.Timestamp("2022-12-31")   # course hold-out (2023-2026) untouched
+LAST_DAY = period.END                   # dev: 31 Dec 2022, course hold-out untouched
 HAR_D = ["har_5", "har_20", "har_60"]
 
 
@@ -70,7 +70,7 @@ def design(name: str, cal: pd.DataFrame) -> pd.DataFrame:
 
 def walk_forward(d: pd.DataFrame) -> pd.DataFrame:
     rows = []
-    for year in TEST_YEARS:
+    for year in period.WALK_FORWARD_YEARS:
         train, test = split(d, year)
         if test.empty:
             continue
@@ -99,6 +99,7 @@ def main() -> None:
     for name in SERIES:
         d = design(name, cal)
         p = walk_forward(d)
+        p = p[p.index.year.isin(period.REPORT_YEARS)]          # statistics on the reported years only
         loss_diff = (p["actual"] - p["har"]) ** 2 - (p["actual"] - p["har_events"]) ** 2
         row = {"series": name}
         for label, mask in (("all days", slice(None)), ("event days", p["any_event"] == 1)):
@@ -121,13 +122,12 @@ def main() -> None:
                           "median |move| bp on event days": round(on["abs_bp"].median(), 1),
                           "median |move| bp on quiet days": round(quiet, 1)})
     ev_t, mu_t = pd.DataFrame(evals), pd.DataFrame(mults)
-    OUT.mkdir(parents=True, exist_ok=True)
-    ev_t.to_csv(OUT / "event_risk_eval.csv", index=False)
-    mu_t.to_csv(OUT / "event_multipliers.csv", index=False)
+    ev_t.to_csv(period.out_file("event_risk_eval.csv"), index=False)
+    mu_t.to_csv(period.out_file("event_multipliers.csv"), index=False)
     pd.set_option("display.width", 180)
-    print("Out of sample 2010-2022: HAR + event dummies vs HAR (loss = squared error of log |change|)\n")
+    print(f"Out of sample {period.LABEL}: HAR + event dummies vs HAR (loss = squared error of log |change|)\n")
     print(ev_t.to_string(index=False))
-    print("\nIn sample 2004-2022: event-day multiplier of the typical absolute move (HAR held fixed)\n")
+    print(f"\nIn sample 2004-{LAST_DAY.year}: event-day multiplier of the typical absolute move (HAR held fixed)\n")
     print(mu_t.to_string(index=False))
     print(f"\nTool 1b passes on {int(ev_t['passes'].sum())}/{len(ev_t)} series (pre-registered rule).")
 
