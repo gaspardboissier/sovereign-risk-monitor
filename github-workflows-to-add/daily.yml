@@ -1,11 +1,12 @@
-# Daily update of the website, every business day, on GitHub's servers (the author's computer
-# can be off).
-# 1. download all series and rebuild the point-in-time panel
-# 2. run the data contract: if a critical check fails, the job stops here and the website
-#    keeps showing the last valid version — nothing doubtful is published
-# 3. rebuild features, the curve monitor and the attribution (src.publish), commit the small
-#    files the website reads (site_data/), then build the pages (src.build_site) and publish
-#    them on GitHub Pages. Raw data are never committed.
+# Daily update of the desk website, every business day, on GitHub's servers (the author's
+# computer can be off).
+# 1. tests, then download all series and rebuild the point-in-time panel
+# 2. data contract: if a critical check fails, the job stops here and the website keeps showing
+#    the last valid version - nothing doubtful is published
+# 3. what each desk tool says today (src.desk.publish -> site_data/desk/snapshot.json), commit
+#    that small file, build the pages (src.desk.build_site) and publish them on GitHub Pages.
+#    Raw data are never committed. The verdicts (reports/desk/) are not recomputed: they are the
+#    pre-registered evaluations on 2010-2022 and on the 2023-2026 hold-out, run once.
 name: daily-update
 on:
   schedule:
@@ -34,21 +35,22 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Tests
         run: python -m pytest -q
-      - name: Data, data contract, features
+      - name: Data and data contract
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          BDF_API_KEY: ${{ secrets.BDF_API_KEY }}
         run: python -m src.build_data
-      - name: Curve monitor data
-        run: python -m src.publish
+      - name: What each desk tool says today
+        run: python -m src.desk.publish
       - name: Commit website data
         run: |
           git config user.name "daily-update bot"
           git config user.email "actions@users.noreply.github.com"
-          git add site_data
+          git add site_data/desk
           git diff --cached --quiet || git commit -m "Daily data update $(date -u +%Y-%m-%d)"
           git push
       - name: Build the pages
-        run: python -m src.build_site
+        run: python -m src.desk.build_site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

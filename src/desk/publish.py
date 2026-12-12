@@ -40,6 +40,9 @@ SCHEDULED = PROJECT_ROOT / "data" / "events" / "scheduled.csv"          # forwar
 LEVELS = (0.8, 0.9)
 EVENT_NAMES = {"ECB": "ECB monetary policy meeting", "FOMC": "FOMC decision",
                "US_CPI": "U.S. CPI release", "US_NFP": "U.S. employment report"}
+# Meetings announced without a policy decision (calendar.csv, built from the Fed's meeting page,
+# lists them like any other): left out of the forward calendar.
+NO_DECISION = {("FOMC", "2027-10-27")}
 EVENT_HORIZON_DAYS = 35          # calendar days of upcoming events shown on the site
 
 
@@ -125,7 +128,9 @@ def all_events() -> pd.DataFrame:
     from calendar.csv."""
     cal = pd.read_csv(CALENDAR, parse_dates=["date"])
     sched = pd.read_csv(SCHEDULED, parse_dates=["date"])[["date", "event"]]
-    return pd.concat([cal, sched]).drop_duplicates(["date", "event"]).sort_values("date").reset_index(drop=True)
+    ev = pd.concat([cal, sched]).drop_duplicates(["date", "event"])
+    ev = ev[~ev.apply(lambda e: (e["event"], e["date"].strftime("%Y-%m-%d")) in NO_DECISION, axis=1)]
+    return ev.sort_values("date").reset_index(drop=True)
 
 
 def check_forward_calendar(events: pd.DataFrame, as_of: pd.Timestamp) -> None:
