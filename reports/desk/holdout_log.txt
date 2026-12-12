@@ -1,0 +1,281 @@
+Desk hold-out evaluation, run 2026-12-12 16:01, data frozen at 2026-12-04
+
+====================================================================================================
+src.desk.ranges
+====================================================================================================
+Coverage (%) and average width, out of sample 2023-2026, Fridays
+
+      series unit  level    weeks   n  coverage_adaptive  coverage_constant  width_adaptive  width_constant
+      EUR 2Y   bp     80      all 200               78.5               62.5            50.8            30.6
+      EUR 2Y   bp     80     calm  39               71.8               82.1            26.2            32.3
+      EUR 2Y   bp     80 volatile 161               80.1               57.8            56.7            30.1
+      EUR 2Y   bp     90      all 200               90.0               77.0            71.1            50.6
+      EUR 2Y   bp     90     calm  39               82.1               84.6            36.4            53.6
+      EUR 2Y   bp     90 volatile 161               91.9               75.2            79.6            49.8
+     EUR 10Y   bp     80      all 200               84.0               77.5            54.8            45.8
+     EUR 10Y   bp     80     calm  84               77.4               83.3            42.4            46.1
+     EUR 10Y   bp     80 volatile 116               88.8               73.3            63.8            45.6
+     EUR 10Y   bp     90      all 200               94.5               89.5            70.6            63.5
+     EUR 10Y   bp     90     calm  84               90.5               92.9            54.4            63.7
+     EUR 10Y   bp     90 volatile 116               97.4               87.1            82.4            63.4
+       US 2Y   bp     80      all 200               77.0               58.0            60.2            36.2
+       US 2Y   bp     80     calm  18               66.7               77.8            35.1            38.7
+       US 2Y   bp     80 volatile 182               78.0               56.0            62.6            36.0
+       US 2Y   bp     90      all 200               87.5               72.0            83.8            55.7
+       US 2Y   bp     90     calm  18               77.8               83.3            48.7            59.8
+       US 2Y   bp     90 volatile 182               88.5               70.9            87.2            55.3
+      US 10Y   bp     80      all 200               77.5               74.0            60.6            55.3
+      US 10Y   bp     80     calm 101               73.3               80.2            50.6            56.1
+      US 10Y   bp     80 volatile  99               81.8               67.7            70.9            54.6
+      US 10Y   bp     90      all 200               91.0               86.0            82.4            74.5
+      US 10Y   bp     90     calm 101               88.1               90.1            68.2            75.3
+      US 10Y   bp     90 volatile  99               93.9               81.8            96.8            73.7
+       DE 2Y   bp     80      all 200               78.0               63.5            51.1            30.9
+       DE 2Y   bp     80     calm  37               70.3               81.1            25.6            32.9
+       DE 2Y   bp     80 volatile 163               79.8               59.5            56.8            30.5
+       DE 2Y   bp     90      all 200               88.5               79.0            70.8            51.4
+       DE 2Y   bp     90     calm  37               81.1               86.5            35.5            53.9
+       DE 2Y   bp     90 volatile 163               90.2               77.3            78.8            50.9
+      DE 10Y   bp     80      all 200               85.0               81.5            54.2            47.8
+      DE 10Y   bp     80     calm 117               85.5               87.2            45.7            47.9
+      DE 10Y   bp     80 volatile  83               84.3               73.5            66.3            47.5
+      DE 10Y   bp     90      all 200               93.5               91.0            71.4            67.9
+      DE 10Y   bp     90     calm 117               92.3               95.7            60.0            68.1
+      DE 10Y   bp     90 volatile  83               95.2               84.3            87.4            67.6
+       FR 2Y   bp     80      all 200               76.0               59.5            49.4            31.3
+       FR 2Y   bp     80     calm  46               65.2               76.1            27.0            33.0
+       FR 2Y   bp     80 volatile 154               79.2               54.5            56.1            30.7
+       FR 2Y   bp     90      all 200               86.5               80.5            67.6            56.7
+       FR 2Y   bp     90     calm  46               76.1               84.8            37.2            59.3
+       FR 2Y   bp     90 volatile 154               89.6               79.2            76.7            56.0
+      FR 10Y   bp     80      all 200               85.0               79.0            59.8            47.5
+      FR 10Y   bp     80     calm  68               80.9               83.8            45.7            47.8
+      FR 10Y   bp     80 volatile 132               87.1               76.5            67.2            47.4
+      FR 10Y   bp     90      all 200               92.0               87.0            80.0            70.5
+      FR 10Y   bp     90     calm  68               86.8               89.7            61.6            70.7
+      FR 10Y   bp     90 volatile 132               94.7               85.6            89.5            70.4
+   EUR 2s10s   bp     80      all 200               85.0               78.5            30.9            29.3
+   EUR 2s10s   bp     80     calm 113               86.7               86.7            25.7            29.5
+   EUR 2s10s   bp     80 volatile  87               82.8               67.8            37.8            29.0
+   EUR 2s10s   bp     90      all 200               91.0               89.0            40.8            38.4
+   EUR 2s10s   bp     90     calm 113               89.4               92.0            34.1            38.5
+   EUR 2s10s   bp     90 volatile  87               93.1               85.1            49.5            38.2
+    US 2s10s   bp     80      all 200               80.0               82.0            37.1            33.8
+    US 2s10s   bp     80     calm 126               81.7               90.5            31.0            33.9
+    US 2s10s   bp     80 volatile  74               77.0               67.6            47.5            33.5
+    US 2s10s   bp     90      all 200               95.0               90.0            49.9            49.1
+    US 2s10s   bp     90     calm 126               97.6               99.2            41.4            49.4
+    US 2s10s   bp     90 volatile  74               90.5               74.3            64.4            48.6
+OAT-Bund 10Y   bp     80      all 200               78.5               84.0            15.9            18.5
+OAT-Bund 10Y   bp     80     calm 156               78.8               90.4            13.8            18.6
+OAT-Bund 10Y   bp     80 volatile  44               77.3               61.4            23.3            18.2
+OAT-Bund 10Y   bp     90      all 200               90.0               90.5            22.3            27.9
+OAT-Bund 10Y   bp     90     calm 156               90.4               94.9            19.4            28.1
+OAT-Bund 10Y   bp     90 volatile  44               88.6               75.0            32.5            27.3
+      EURUSD    %     80      all 200               80.5               87.0             4.8             5.3
+      EURUSD    %     80     calm 180               80.0               88.9             4.5             5.3
+      EURUSD    %     80 volatile  20               85.0               70.0             6.8             5.3
+      EURUSD    %     90      all 200               91.5               95.5             6.3             7.4
+      EURUSD    %     90     calm 180               90.6               96.1             6.0             7.4
+      EURUSD    %     90 volatile  20              100.0               90.0             9.0             7.4
+
+Pre-registered decision at 80% (within +/- 5 points on all AND volatile weeks):
+
+      series  adaptive_passes  constant_passes
+      EUR 2Y             True            False
+     EUR 10Y            False            False
+       US 2Y             True            False
+      US 10Y             True            False
+       DE 2Y             True            False
+      DE 10Y             True            False
+       FR 2Y             True            False
+      FR 10Y            False             True
+   EUR 2s10s             True            False
+    US 2s10s             True            False
+OAT-Bund 10Y             True            False
+      EURUSD             True            False
+
+Adaptive passes on 10/12 series, constant width on 1/12 -> tool 1a PASSES the pre-registered rule.
+
+====================================================================================================
+src.desk.event_risk
+====================================================================================================
+Out of sample 2023-2026: HAR + event dummies vs HAR (loss = squared error of log |change|)
+
+ series  n (all days)  MSE gain % (all days)  DM t (all days)  n (event days)  MSE gain % (event days)  DM t (event days)  passes
+ EUR_2Y          1003                    1.0             1.51             142                      5.5               1.41   False
+EUR_10Y          1003                   -0.2            -0.33             142                     -1.5              -0.34   False
+  US_2Y           981                    4.5             5.59             151                     21.4               5.58    True
+ US_10Y           981                    2.3             3.16             151                     12.4               3.22    True
+
+In sample 2004-2026: event-day multiplier of the typical absolute move (HAR held fixed)
+
+ series  event  n days  multiplier  95% low  95% high  median |move| bp on event days  median |move| bp on quiet days
+ EUR_2Y    ECB     216        1.43     1.26      1.62                             2.4                             1.4
+ EUR_2Y   FOMC     175        1.20     1.06      1.35                             1.9                             1.4
+ EUR_2Y US_CPI     262        1.08     0.98      1.19                             1.5                             1.4
+ EUR_2Y US_NFP     264        1.26     1.13      1.39                             1.9                             1.4
+EUR_10Y    ECB     216        1.12     1.00      1.26                             2.6                             2.3
+EUR_10Y   FOMC     175        1.39     1.23      1.57                             3.4                             2.3
+EUR_10Y US_CPI     262        1.05     0.94      1.17                             2.5                             2.3
+EUR_10Y US_NFP     264        1.27     1.15      1.41                             3.0                             2.3
+  US_2Y    ECB     216        1.13     1.02      1.26                             2.0                             2.0
+  US_2Y   FOMC     175        1.58     1.38      1.80                             3.0                             2.0
+  US_2Y US_CPI     262        1.17     1.05      1.31                             2.5                             2.0
+  US_2Y US_NFP     264        1.61     1.45      1.80                             3.0                             2.0
+ US_10Y    ECB     216        1.08     0.95      1.22                             4.0                             3.0
+ US_10Y   FOMC     175        1.22     1.06      1.40                             4.0                             3.0
+ US_10Y US_CPI     262        1.21     1.10      1.34                             4.0                             3.0
+ US_10Y US_NFP     264        1.50     1.35      1.67                             5.0                             3.0
+
+Tool 1b passes on 2/4 series (pre-registered rule).
+
+====================================================================================================
+src.desk.analogues
+====================================================================================================
+Out of sample 2023-2026 (Fridays): CRPS of 10 analogues vs unconditional distribution
+
+ variable  Fridays  CRPS analogues  CRPS unconditional  gain %  DM t  passes
+   EUR 2Y      200           12.67               11.96    -5.9 -1.57   False
+  EUR 10Y      200           11.24               10.72    -4.8 -1.91   False
+    US 2Y      200           16.47               15.03    -9.6 -2.22   False
+   US 10Y      200           14.73               13.36   -10.3 -3.40   False
+EUR 2s10s      200            7.25                6.67    -8.7 -3.16   False
+ US 2s10s      200            8.86                8.00   -10.7 -2.68   False
+   EURUSD      200            1.21                1.04   -16.6 -3.75   False
+
+0/7 variables pass -> tool 1c is NARRATIVE CONTEXT only (pre-registered rule: at least 4 of 7).
+
+Example, 2026-10-30: the 10 analogues and what followed over 20 business days
+
+            EUR 2Y  EUR 10Y  US 2Y  US 10Y  EUR 2s10s  US 2s10s  EURUSD
+date                                                                   
+2025-01-27   -17.5     -7.6   -4.0   -13.0        9.7      -9.0    -0.6
+2026-10-01    -9.8    -21.9  -17.0   -26.0      -11.2      -9.0    -1.5
+2026-05-20   -14.6    -20.6   16.0    -8.0       -5.6     -24.0    -0.1
+2026-07-08     5.1      1.0   -3.0     7.0       -3.9      10.0     1.3
+2026-04-03     1.1      1.9    4.0     4.0        0.8       0.0     1.5
+2024-11-20   -12.7    -10.8    4.0     9.0        1.9       5.0    -0.6
+2025-02-28     4.7     34.3  -10.0     3.0       27.9      13.0     3.6
+2024-12-30    19.1     16.4   -7.0    -2.0       -2.7       5.0     0.8
+2026-09-01    33.5     25.3   50.0    47.0       -7.5      -3.0    -2.0
+2024-10-14    -8.0      3.4   31.0    22.0       11.3      -9.0    -2.4
+median        -3.4      1.4    0.5     3.5       -1.0      -1.5    -0.3
+
+====================================================================================================
+src.desk.hedged
+====================================================================================================
+                                  series (bp)      as of  value  1w change  1m change  percentile since start  share of days > 0 (%)      since
+               pick-up: hedged UST vs EUR AAA 2026-12-04   11.8       13.7       14.1                    52.0                   54.0 2004-09-06
+pick-up: hedged EUR AAA vs UST (USD investor) 2026-12-04  -11.8      -13.7      -14.1                    48.0                   46.0 2004-09-06
+                  pick-up: hedged UST vs Bund 2026-12-04    7.3       14.7       10.0                    44.0                   60.0 2004-09-06
+   pick-up: hedged Bund vs UST (USD investor) 2026-12-04   -7.3      -14.7      -10.0                    56.0                   40.0 2004-09-06
+                   pick-up: hedged UST vs OAT 2026-12-04 -118.5       27.0       31.1                     9.0                   45.0 2004-11-03
+    pick-up: hedged OAT vs UST (USD investor) 2026-12-04  118.5      -27.0      -31.1                    91.0                   55.0 2004-11-03
+                  hedge cost (US 3M - EUR 3M) 2026-12-04  162.7       -2.7        3.0                    65.0                   76.0 2004-09-06
+
+Yearly averages (bp):
+date                         2004   2005   2006  2007   2008  2009  2010  2011  2012  2013   2014   2015  2016   2017   2018   2019   2020   2021   2022   2023   2024   2025   2026
+hedge cost (US 3M - EUR 3M) -11.0  113.0  200.0  68.0 -222.0 -54.0 -27.0 -62.0   4.0   2.0   -3.0   31.0  94.0  171.0  263.0  273.0  100.0   72.0  207.0  209.0  177.0  217.0  161.0
+pick-up: hedged UST vs Bund  31.0  -31.0 -105.0 -35.0  170.0  19.0  48.0  57.0   8.0  64.0  126.0  127.0  79.0   23.0  -20.0  -37.0   38.0  106.0  -29.0  -59.0    7.0  -57.0  -20.0
+
+====================================================================================================
+src.desk.fx_rates
+====================================================================================================
+ in-sample Fridays  slope (% per % of gap)  t (NW 8)  R2 in sample %  OOS Fridays 2023-2026  R2 OOS vs no change %  direction hit %  passes
+               200                  -0.131      -1.3             1.7                    200                   -1.9             42.0   False
+
+Tool 2b FAILS the pre-registered rule (slope < 0, t < -1.65 and R2 OOS > 0).
+Gap on 2026-12-04: +0.6% (z = +0.3); typical size: median |gap| 1.6%.
+
+====================================================================================================
+src.desk.curve
+====================================================================================================
+
+== 3a PCA of daily changes (2-year window)
+  curve      as of  level %  slope %  curvature %  level % (2006-2026 avg)  slope % (2006-2026 avg)  curvature % (2006-2026 avg)
+EUR AAA 2026-12-04     77.4     12.5          7.3                     76.9                     12.7                          6.8
+     US 2026-12-04     84.9     10.2          1.9                     83.3                     10.1                          3.3
+Germany 2026-12-04     86.6     10.5          1.3                     84.7                     10.3                          2.6
+ France 2026-12-04     90.4      7.2          1.0                     86.3                      9.3                          2.1
+
+== 3b Rich/cheap on 30 Dec 2022 (U.S., France)
+ curve  maturity (y)  residual (bp)     z     reading for an issuer
+    US          0.25           -4.7 -2.60      rich: cheap to issue
+    US          1.00            9.7  2.67 cheap: expensive to issue
+    US          2.00            2.7  1.07 cheap: expensive to issue
+    US          3.00           -0.3 -0.24                   in line
+    US          5.00           -2.3 -1.18      rich: cheap to issue
+    US          7.00           -4.9 -2.16      rich: cheap to issue
+    US         10.00           -4.2 -2.17      rich: cheap to issue
+    US         20.00            1.1  1.29 cheap: expensive to issue
+    US         30.00            2.0  1.70 cheap: expensive to issue
+France          2.00            0.2  0.25                   in line
+France          3.00            0.1  0.09                   in line
+France          5.00           -0.4 -0.50                   in line
+France          7.00            0.2  0.29                   in line
+France         10.00           -0.7 -0.88                   in line
+France         15.00            0.7  0.83                   in line
+France         20.00            0.6  1.00 cheap: expensive to issue
+France         30.00           -0.6 -1.04      rich: cheap to issue
+
+== 3b Butterflies on 30 Dec 2022
+  curve butterfly    bp  z (1y)
+EUR AAA   2s5s10s -22.7   -0.68
+EUR AAA  5s10s30s  -7.5   -0.26
+     US   2s5s10s -10.0    0.75
+     US  5s10s30s -20.0   -0.02
+Germany   2s5s10s -26.0   -0.51
+Germany  5s10s30s -18.0   -0.76
+ France   2s5s10s -14.4    1.01
+ France  5s10s30s   2.4    1.14
+
+== 3c Do the gaps close within a month? (pre-registered tests)
+               test  items  observations (2023-2026)  slope per 20 days  t (Driscoll-Kraay)  half-life (months)  R2 OOS vs no change %  passes
+EUR AAA butterflies      2                       400             -0.048               -2.25                14.2                    1.6    True
+     US butterflies      2                       400             -0.120               -3.29                 5.4                    2.8    True
+      US rich/cheap      9                      1800             -0.271               -4.09                 2.2                   10.2    True
+Germany butterflies      2                       400             -0.051               -2.28                13.4                    2.4    True
+ France butterflies      2                       400             -0.057               -2.09                11.8                    1.9    True
+  France rich/cheap      8                      1600             -0.223               -4.89                 2.7                    3.0    True
+
+== 3b Carry + roll-down over 3 months, 30 Dec 2022 (bp)
+curve         EUR AAA  France  Germany    US
+maturity (y)                                
+1.0              14.3     NaN     17.3  19.2
+2.0               8.9    30.5     10.4  14.2
+3.0               NaN    27.7      7.9  12.2
+5.0               7.9    34.9      8.8  13.2
+7.0               NaN    42.0     12.0  15.0
+10.0             15.0    49.0     16.3  17.6
+15.0              NaN    55.7     20.9   NaN
+20.0              NaN    58.6     23.2  28.0
+30.0             22.0    61.4     26.0  25.6
+
+====================================================================================================
+src.desk.tone
+====================================================================================================
+bank  meetings  phrases per statement (median)  statements with no phrase  bp per unit of score change    t  bp per bp of rate decision  t (decision)  R2 gained by tone (pp)  passes
+ ECB        31                             4.0                          0                         0.65 0.46                       -0.04         -0.65                     0.6   False
+FOMC        31                             0.0                         30                         0.00 0.00                       -0.16         -1.90                     0.0   False
+
+Examples of matched phrases:
+  ECB 2022-07-21: hawk 5, dove 1, score +0.67 | hawk:high inflation; hawk:higher energy prices; hawk:higher inflationary; hawk:faster growth; dove:slowdown in growth; hawk:high inflation
+  FOMC 2022-03-16: hawk 1, dove 0, score +1.00 | hawk:higher energy prices
+  ECB 2020-03-12: hawk 1, dove 2, score -0.33 | dove:slowing investment growth; dove:weaker growth; hawk:increase in inflation
+
+====================================================================================================
+src.desk.spreads
+====================================================================================================
+                          spread frequency      as of    bp  1w change  1m change  percentile since start   min   max      since
+OAT - Bund 10Y (TEC vs Svensson)     daily 2026-12-04 125.8      -12.3      -16.4                      99 -15.0 208.1 2004-11-03
+            OAT - Bund 10Y (ECB)   monthly 2026-10-01 147.4        NaN       50.7                     100   2.0 154.0 2004-09-01
+            BTP - Bund 10Y (ECB)   monthly 2026-10-01 126.4        NaN       37.5                      41  13.7 518.7 2004-09-01
+          Bonos - Bund 10Y (ECB)   monthly 2026-10-01  65.0        NaN       18.8                      28   0.4 555.4 2004-09-01
+
+Cross-check of the daily OAT-Bund spread against the ECB monthly spread (same method):
+
+ months  mean difference (bp)  mean |difference| (bp)  max |difference| (bp)  correlation of levels  correlation of monthly changes
+    264                 -11.9                    12.0                   48.8                  0.937                           0.914
+
+Mean difference by year (bp): 2004: -16, 2005: -11, 2006: -8, 2007: -9, 2008: -19, 2009: -39, 2010: -26, 2011: -25, 2012: -20, 2013: -12, 2014: -17, 2015: -7, 2016: -3, 2017: -8, 2018: -12, 2019: -5, 2020: -4, 2021: -6, 2022: -6, 2023: -2, 2024: -4, 2025: -8, 2026: -8
