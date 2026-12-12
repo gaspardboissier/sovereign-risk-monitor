@@ -10,7 +10,7 @@
   </section>
   <section class="section">
     <div class="section-head"><h2>Rich and cheap maturities {{ badge("pass") | safe }}</h2>
-      <p class="muted">Each maturity against a three-factor (level, slope, curvature) fit of the curve over the past two years, as a z-score. Rich (below zero) = the yield sits below the curve: a cheaper point to borrow. Tested 2010–2022: these gaps halve in about 1.4 months, out-of-sample R² +19% (U.S.) and +18.6% (France). "Rich" means rich versus this point's own recent history, not versus a theoretical curve.</p></div>
+      <p class="muted">Each maturity against a three-factor (level, slope, curvature) fit of the curve over the past two years, as a z-score. Rich (below zero) = the yield sits below the curve: a cheaper point to borrow. Tested out of sample: {% for p in periods %}{% set us = curve.tests[p] | selectattr("test", "equalto", "US rich/cheap") | first %}{% set fr = curve.tests[p] | selectattr("test", "equalto", "France rich/cheap") | first %}in {{ periods_label[p] }} these gaps halved in {{ plain(us.half_life_months) }} months (U.S.), R² {{ signed(us.r2_oos, "%") }} U.S. and {{ signed(fr.r2_oos, "%") }} France{% if not loop.last %}; {% endif %}{% endfor %}. Weaker since 2023, above all in France. "Rich" means rich versus this point's own recent history, not versus a theoretical curve.</p></div>
     <div class="two-up">
       {% for k in curve.rich_cheap %}<div><h3>{{ "U.S. Treasuries" if k == "US" else "France (TEC)" }}</h3><div class="chart short" data-chart="rc_{{ k }}" role="img" aria-label="Rich/cheap z-scores by maturity, {{ k }}"></div></div>{% endfor %}
     </div>
@@ -24,7 +24,7 @@
   </section>
   <section class="section">
     <div class="section-head"><h2>Butterflies</h2>
-      <p class="muted">2s5s10s = 2×5Y − 2Y − 10Y; 5s10s30s = 2×10Y − 5Y − 30Y; z-score over one year. Tested: U.S. butterflies revert (half-life about 7 months); euro butterflies too slowly (over a year) to matter at one month: description only.</p></div>
+      <p class="muted">2s5s10s = 2×5Y − 2Y − 10Y; 5s10s30s = 2×10Y − 5Y − 30Y; z-score over one year. Tested: U.S. butterflies revert (half-life 5 to 7 months). Euro butterflies fail on 2010–2022 and pass on 2023–2026, but with a half-life above a year and an R² near 2%: too slow to matter at one month, so shown as description.</p></div>
     <table><thead><tr><th>Curve</th><th>Butterfly</th><th>bp</th><th>z (1 year)</th></tr></thead><tbody>
       {% for f in curve.flies %}<tr><td>{{ f.curve }}</td><td>{{ f.fly }}</td><td>{{ plain(f.bp) }}</td><td>{{ plain(f.z, 2) }}</td></tr>{% endfor %}
     </tbody></table>

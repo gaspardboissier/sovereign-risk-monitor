@@ -41,6 +41,7 @@ SERIES_LABEL = {"EUR 2Y": "Euro AAA 2Y", "EUR 10Y": "Euro AAA 10Y", "US 2Y": "U.
                 "DE 2Y": "Germany 2Y", "DE 10Y": "Germany 10Y", "FR 2Y": "France 2Y", "FR 10Y": "France 10Y",
                 "EUR 2s10s": "Euro 2s10s", "US 2s10s": "U.S. 2s10s", "OAT-Bund 10Y": "OAT–Bund 10Y", "EURUSD": "EURUSD",
                 "EUR_2Y": "Euro 2Y", "EUR_10Y": "Euro 10Y", "US_2Y": "U.S. 2Y", "US_10Y": "U.S. 10Y"}
+PERIODS = {"dev": "2010–2022", "holdout": "2023–2026"}
 EVENT_SHORT = {"ECB": "ECB", "FOMC": "Fed", "US_CPI": "U.S. CPI", "US_NFP": "U.S. payrolls"}
 
 
@@ -141,12 +142,11 @@ def morning_note(s: dict) -> list:
 def issue_points(s: dict) -> list:
     out = []
     for curve, rows in s["curve"]["rich_cheap"].items():
-        rich = sorted([r for r in rows if r["z"] <= -1], key=lambda r: r["z"])
+        rich = sorted([r for r in rows if r["z"] <= -1], key=lambda r: r["z"])[:3]
         name = "U.S. Treasuries" if curve == "US" else "France (OATs)"
         if rich:
-            r0 = rich[0]
-            out.append(f"{name}: the {mat(r0['maturity'])} trades rich ({plain(r0['bp'])} bp below the curve, z {plain(r0['z'], 2)}), "
-                       f"the least costly point to issue versus its own recent history.")
+            pts = ", ".join(f"{mat(r['maturity'])} ({plain(r['bp'])} bp, z {plain(r['z'], 1)})" for r in rich)
+            out.append(f"{name}: rich, so cheapest to issue versus their own recent history: {pts}.")
         else:
             out.append(f"{name}: no maturity stands out from the curve today (all |z| below 1).")
     return out
@@ -169,7 +169,7 @@ def build_charts_and_pages(s: dict, env: Environment, common: dict) -> None:
            issue=issue_points(s), hedged=s["hedged"], fx=s["fx"], tone=s["tone"])
 
     # risk
-    mult = [{"label": SERIES_LABEL[k], "quiet": v["quiet_bp"], "passes": v["passes"],
+    mult = [{"label": SERIES_LABEL[k], "quiet": v["quiet_bp"], "passes": {p: v[p] for p in PERIODS if p in v},
              **{ev: v["multiplier"][ev] for ev in EVENT_SHORT}} for k, v in s["events"]["series"].items()]
     an = s["analogues"]
     render("risk.html", "Risk", {}, ranges=ranges, events=events, mult=mult, analogues=an,
@@ -217,33 +217,39 @@ def build_charts_and_pages(s: dict, env: Environment, common: dict) -> None:
 
 
 def scorecard(s: dict) -> list:
-    rg = [r for r in s["ranges"]]
-    n_pass = sum(r["passes"] for r in rg)
-    ev = s["events"]["series"]
-    tests = s["curve"]["tests"]
+    """One row per tool: verdict and key number on 2010-2022 and on the 2023-2026 hold-out."""
+    P = [p for p in PERIODS if p in s["ranges"][0]]
+    rg, ev, fx = s["ranges"], s["events"]["series"], s["fx"]["tests"]
+    tests, tone, an = s["curve"]["tests"], s["tone"], s["analogues"]["passes"]
+    def per(fn):
+        return {p: fn(p) for p in P}
+    rc = lambda p, c: next(t for t in tests[p] if t["test"] == f"{c} rich/cheap")
     return [
         {"tool": "One-month ranges (rates, slopes, OAT–Bund, EURUSD)", "page": "risk.html", "kind": "pass",
-         "result": f"{n_pass} of {len(rg)} series hold 80% coverage in calm and stressed weeks; a fixed-width range: 0 of {len(rg)}.",
-         "limit": "Too narrow on euro short rates in stressed weeks (about 70%), too wide on EURUSD."},
+         "res": per(lambda p: (True, f"{sum(r[p]['passes'] for r in rg)} of {len(rg)} series hold 80% coverage in calm and stressed weeks (fixed width: "
+                                     f"{'0' if p == 'dev' else '1'} of {len(rg)}).")),
+         "limit": "2010-2022: too narrow on euro short rates in stressed weeks (about 70%). 2023-2026: too wide on euro and French 10Y."},
         {"tool": "Event-day risk (ECB, Fed, U.S. CPI, payrolls)", "page": "risk.html", "kind": "pass",
-         "result": f"Adding scheduled events improves the daily risk forecast on {sum(v['passes'] for v in ev.values())} of {len(ev)} series.",
-         "limit": "Euro 10Y: better on all days, not significant on event days alone."},
+         "res": per(lambda p: (True, f"Scheduled events improve the daily risk forecast on {sum(v[p] for v in ev.values())} of {len(ev)} series.")),
+         "limit": "Since 2023 the gain is concentrated on U.S. rates; on the euro curve it is no longer significant."},
         {"tool": "Historical analogues", "page": "risk.html", "kind": "fail",
-         "result": "0 of 7 variables beat the plain historical distribution.", "limit": "Shown as narrative context only."},
-        {"tool": "FX-hedged yields", "page": "reserves.html", "kind": "desc",
-         "result": "Pick-up of a U.S. Treasury hedged into euros against euro 10Y yields, since 2004.",
+         "res": per(lambda p: (False, f"{an[p]} of 7 variables beat the plain historical distribution.")),
+         "limit": "Shown as narrative context only."},
+        {"tool": "FX-hedged yields", "page": "reserves.html", "kind": "desc", "res": None,
          "limit": "Hedge cost approximated by the 3-month government rate gap, without cross-currency basis."},
         {"tool": "EURUSD versus rates", "page": "reserves.html", "kind": "fail",
-         "result": f"The gap to the rates-implied level does not close within a month (out-of-sample R² {plain(s['fx']['r2_oos'])}%).",
+         "res": per(lambda p: (False, f"The gap to the rates-implied level does not close within a month (out-of-sample R² {plain(fx[p]['r2_oos'])}%).")),
          "limit": "Description of where EURUSD stands, not a fair value."},
         {"tool": "Rich and cheap maturities", "page": "curve.html", "kind": "pass",
-         "result": "; ".join(f"{t['test']}: half-life {plain(t['half_life_months'])} months, R² {signed(t['r2_oos'], '%')}" for t in tests if t["passes"]) + ".",
-         "limit": "Euro butterflies move too slowly (half-life over a year); part of the reversion is measurement noise."},
+         "res": per(lambda p: (rc(p, "US")["passes"] and rc(p, "France")["passes"],
+                               f"Gaps close: half-life {plain(rc(p, 'US')['half_life_months'])} months (U.S.), out-of-sample R² "
+                               f"{signed(rc(p, 'US')['r2_oos'], '%')} U.S., {signed(rc(p, 'France')['r2_oos'], '%')} France.")),
+         "limit": "Weaker since 2023, above all in France. Euro butterflies pass on 2023-2026 but with a half-life above a year: too slow for a one-month view. Part of the reversion is measurement noise."},
         {"tool": "Central bank tone", "page": "central-banks.html", "kind": "fail",
-         "result": "A published hawkish/dovish lexicon does not explain the same-day 2Y move, for the ECB or the Fed.",
-         "limit": f"{s['tone']['FOMC']['no_phrase']} of {s['tone']['FOMC']['meetings']} Fed statements contain no lexicon phrase."},
-        {"tool": "Country spreads against the Bund", "page": "countries.html", "kind": "desc",
-         "result": "OAT, BTP, Bonos: level, percentile since 2004, one-month OAT–Bund range.",
+         "res": per(lambda p: (False, f"Tone does not explain the same-day 2Y move (ECB t {plain(tone['ECB']['tests'][p]['t'], 2)}); "
+                                      f"{tone['FOMC']['tests'][p]['no_phrase']} of {tone['FOMC']['tests'][p]['meetings']} Fed statements contain no lexicon phrase.")),
+         "limit": "Lexicon built for long Swedish minutes; rate decisions are anticipated, and market surprises (OIS) are not available for free."},
+        {"tool": "Country spreads against the Bund", "page": "countries.html", "kind": "desc", "res": None,
          "limit": f"Daily OAT–Bund mixes two curve methods (level off by about {abs(s['spreads']['crosscheck_bias']):.0f} bp); the ECB monthly level is shown."},
     ]
 
@@ -254,10 +260,11 @@ def main() -> None:
         shutil.rmtree(OUT)
     shutil.copytree(SOURCE / "static", OUT / "static")
     env = Environment(loader=FileSystemLoader(SOURCE / "desk"), autoescape=True)
-    env.globals.update(plain=plain, signed=signed, mat=mat, badge=verdict_badge, long_date=long_date, day=day)
+    env.globals.update(periods_label=PERIODS, plain=plain, signed=signed, mat=mat, badge=verdict_badge, long_date=long_date, day=day)
     common = {"nav": NAV, "as_of": s["as_of"], "as_of_long": long_date(s["as_of"]), "hold_out_mode": s["hold_out_mode"],
               "built_at": s["built_at"], "year": datetime.now(timezone.utc).year,
-              "version": datetime.now(timezone.utc).strftime("%Y%m%d%H%M")}
+              "version": datetime.now(timezone.utc).strftime("%Y%m%d%H%M"),
+              "periods": [p for p in PERIODS if p in s["ranges"][0]]}
     build_charts_and_pages(s, env, common)
     (OUT / ".nojekyll").write_text("")
     print(f"Desk website built in _site/ ({len(list(OUT.glob('*.html')))} pages, data up to {s['as_of']})")

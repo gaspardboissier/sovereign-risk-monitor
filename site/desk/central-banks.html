@@ -14,7 +14,7 @@
   </section>
   <section class="section">
     <div class="section-head"><h2>History {{ badge("fail") | safe }}</h2>
-      <p class="muted">Tested on 2010–2022 meetings: a change in tone does not explain the same-day move of the 2-year yield, for the ECB or the Fed. The lexicon was built for long Swedish central bank minutes; {{ tone.FOMC.no_phrase }} of {{ tone.FOMC.meetings }} short Fed statements contain none of its phrases, and describing high inflation is not the same as signalling a hike. Shown as description only.</p></div>
+      <p class="muted">Tested on the 2010–2022 meetings and again on 2023–2026: a change in tone does not explain the same-day move of the 2-year yield, for the ECB or the Fed. The lexicon was built for long Swedish central bank minutes; {% for p in periods %}{{ tone.FOMC.tests[p].no_phrase }} of {{ tone.FOMC.tests[p].meetings }}{% if not loop.last %} and {% endif %}{% endfor %} short Fed statements contain none of its phrases, and describing high inflation is not the same as signalling a hike. Shown as description only.</p></div>
     <div class="chart" data-chart="tone" role="img" aria-label="Tone score of ECB and Fed statements since 2004"></div>
   </section>
 </div>

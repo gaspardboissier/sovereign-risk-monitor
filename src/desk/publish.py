@@ -5,12 +5,13 @@ The evaluation scripts in src/desk/ answer "does this tool work?" (2010-2022, ru
 beforehand). This script answers "what does each tool say today?", using exactly the same
 definitions, and writes one small JSON file for src/desk/build_site.py.
 
-Hold-out rule: until the course final test is done, "today" is AS_OF = 30 Dec 2022 and the panel
-is cut at that date BEFORE anything is computed, so no number on the site can use 2023-2026 data.
-Switching the site to live data = setting HOLD_OUT_MODE to False (after the final test only).
+Live since 12 Dec 2026 (after the course final test and the single desk hold-out run): "today"
+is the last day of the panel. With HOLD_OUT_MODE = True, "today" is 30 Dec 2022 and the panel is
+cut at that date before anything is computed (the development version of the site).
 
-Every block carries the verdict of its pre-registered test, so the site can say plainly which
-numbers are tested forecasts and which are context.
+Every block carries the verdicts of its pre-registered test on both periods, 2010-2022 and the
+2023-2026 hold-out, so the site can say plainly which numbers are tested forecasts and which are
+context.
 
 How to run (project root):  .venv/bin/python -m src.desk.publish
 """
@@ -30,7 +31,7 @@ from src.features import HORIZON
 from src.models import PURGE
 from src.risk import HAR, volatility_columns
 
-HOLD_OUT_MODE = True
+HOLD_OUT_MODE = False
 DEV_AS_OF = pd.Timestamp("2022-12-30")
 OUT = PROJECT_ROOT / "site_data" / "desk"
 REPORTS = PROJECT_ROOT / "reports" / "desk"
@@ -48,6 +49,16 @@ def load_panel() -> tuple[pd.DataFrame, pd.Timestamp]:
     return panel[panel.index <= as_of], as_of            # cut first: nothing after as_of exists below
 
 
+def verdicts(name: str) -> dict:
+    """{period: table} for a result file of reports/desk: "dev" = 2010-2022, "holdout" = 2023-2026
+    (the latter only once it exists and the site is live)."""
+    out = {"dev": pd.read_csv(REPORTS / f"{name}.csv")}
+    h = REPORTS / f"{name}_holdout.csv"
+    if h.exists() and not HOLD_OUT_MODE:
+        out["holdout"] = pd.read_csv(h)
+    return out
+
+
 def r(x, digits: int = 1):
     """Round for JSON; NaN -> None."""
     return None if x is None or pd.isna(x) else round(float(x), digits)
@@ -62,6 +73,7 @@ def live_range(level: pd.Series, centre: pd.Series, as_of: pd.Timestamp) -> dict
     d = volatility_columns(level)
     d["actual"] = level.shift(-HORIZON) - level
     d["centre"] = centre.reindex(d.index)
+    as_of = level.index[level.index <= as_of][-1]                 # last day this series is quoted
     now = d.loc[as_of]                                           # HAR inputs known at as_of
     fri = d[(d.index.day_of_week == 4) & (d.index <= as_of - PURGE)].dropna(subset=HAR + ["centre", "actual"])
 
@@ -88,17 +100,17 @@ def live_range(level: pd.Series, centre: pd.Series, as_of: pd.Timestamp) -> dict
 
 
 def ranges_block(panel: pd.DataFrame, as_of: pd.Timestamp) -> list:
-    verdict = pd.read_csv(REPORTS / "ranges_verdict.csv").set_index("series")
-    ev = pd.read_csv(REPORTS / "ranges_eval.csv")
-    ev = ev[ev["level"] == 80].set_index(["series", "weeks"])
+    verdict = {k: v.set_index("series") for k, v in verdicts("ranges_verdict").items()}
+    ev = {k: v[v["level"] == 80].set_index(["series", "weeks"]) for k, v in verdicts("ranges_eval").items()}
     rows = []
     for name, (level, centre, unit) in series_table(panel).items():
-        rg = live_range(level, centre, as_of)
-        rows.append({"series": name, "unit": unit, **rg,
-                     "passes": bool(verdict.loc[name, "adaptive_passes"]),
-                     "coverage_all": r(ev.loc[(name, "all"), "coverage_adaptive"]),
-                     "coverage_stress": r(ev.loc[(name, "volatile"), "coverage_adaptive"]),
-                     "coverage_stress_fixed": r(ev.loc[(name, "volatile"), "coverage_constant"])})
+        row = {"series": name, "unit": unit, **live_range(level, centre, as_of)}
+        for p in verdict:
+            row[p] = {"passes": bool(verdict[p].loc[name, "adaptive_passes"]),
+                      "coverage_all": r(ev[p].loc[(name, "all"), "coverage_adaptive"]),
+                      "coverage_stress": r(ev[p].loc[(name, "volatile"), "coverage_adaptive"]),
+                      "coverage_stress_fixed": r(ev[p].loc[(name, "volatile"), "coverage_constant"])}
+        rows.append(row)
     return rows
 
 
@@ -130,11 +142,10 @@ def events_block(as_of: pd.Timestamp) -> dict:
     events = all_events()
     check_forward_calendar(events, as_of)
     upcoming = events[(events["date"] > as_of) & (events["date"] <= as_of + pd.Timedelta(days=EVENT_HORIZON_DAYS))]
-    verdict = pd.read_csv(REPORTS / "event_risk_eval.csv").set_index("series")["passes"]
+    verdict = {k: v.set_index("series")["passes"] for k, v in verdicts("event_risk_eval").items()}
     typical = {}
     for name in event_risk.SERIES:
-        d = event_risk.design(name, cal)                   # 2004-2022, the evaluated sample
-        d = d[d.index <= as_of]
+        d = event_risk.design(name, cal, last_day=as_of)    # every scheduled event up to as_of
         X = d[event_risk.HAR_D + event_risk.EVENTS].values
         beta, _ = event_risk.robust_ols(d["target"].values, X)
         resid = d["target"].values - np.column_stack([np.ones(len(X)), X]) @ beta
@@ -145,7 +156,7 @@ def events_block(as_of: pd.Timestamp) -> dict:
         quiet = float(np.exp(beta[0] + np.dot(beta[1:4], har_now)) * to_median)
         mult = {ev: float(np.exp(beta[4 + i])) for i, ev in enumerate(event_risk.EVENTS)}
         typical[name] = {"quiet_bp": r(quiet), "multiplier": {k: r(v, 2) for k, v in mult.items()},
-                         "passes": bool(verdict[name])}
+                         **{p: bool(v[name]) for p, v in verdict.items()}}
     rows = []
     for _, e in upcoming.iterrows():
         moves = {}
@@ -168,7 +179,7 @@ def analogues_block(panel: pd.DataFrame, as_of: pd.Timestamp) -> dict:
             "analogues": [{"date": d.strftime("%Y-%m-%d"), **{k: r(v) for k, v in sc.loc[d].items()}}
                           for d in sorted(chosen)],
             "median": {k: r(v) for k, v in sc.median().items()},
-            "verdict": "fails (0/7 variables beat the unconditional distribution): narrative only"}
+            "passes": {p: int(v["passes"].sum()) for p, v in verdicts("analogues_eval").items()}}
 
 
 # --- tool 2: hedged yields and EURUSD vs rates ------------------------------------------------
@@ -197,11 +208,12 @@ def fx_block(panel: pd.DataFrame) -> dict:
     x = fx_rates.inputs(panel)
     g = fx_rates.rolling_gap(x.iloc[-(fx_rates.WINDOW + 520):]).dropna(subset=["gap %"])
     last = g.iloc[-1]
-    ev = pd.read_csv(REPORTS / "fx_rates_eval.csv").iloc[0]
+    ev = {p: v.iloc[0] for p, v in verdicts("fx_rates_eval").items()}
     weekly = g[g.index.day_of_week == 4]
     return {"eurusd": r(last["EURUSD"], 4), "implied": r(last["rates-implied EURUSD"], 4),
             "gap_pct": r(last["gap %"]), "gap_z": r(last["gap z"], 2),
-            "r2_oos": r(ev["R2 OOS vs no change %"]), "passes": bool(ev["passes"]),
+            "tests": {p: {"r2_oos": r(e["R2 OOS vs no change %"]), "passes": bool(e["passes"]),
+                          "slope": r(e["slope (% per % of gap)"], 3), "hit": r(e["direction hit %"])} for p, e in ev.items()},
             "history": {"dates": weekly.index.strftime("%Y-%m-%d").tolist(),
                         "eurusd": weekly["EURUSD"].round(4).tolist(),
                         "implied": weekly["rates-implied EURUSD"].round(4).tolist()}}
@@ -231,26 +243,28 @@ def curve_block(panel: pd.DataFrame) -> dict:
         vals, _ = curve.top_vectors(c.diff().dropna().iloc[-curve.WINDOW:].values)
         share = 100 * vals / vals.sum()
         out["pca"].append({"curve": name, "level": r(share[0]), "slope": r(share[1]), "curvature": r(share[2])})
-    tests = pd.read_csv(REPORTS / "curve_meanrev_eval.csv")
-    out["tests"] = [{"test": t["test"], "half_life_months": r(t["half-life (months)"]),
-                     "r2_oos": r(t["R2 OOS vs no change %"]), "passes": bool(t["passes"])} for _, t in tests.iterrows()]
+    out["tests"] = {p: [{"test": t["test"], "half_life_months": r(t["half-life (months)"]),
+                         "r2_oos": r(t["R2 OOS vs no change %"]), "passes": bool(t["passes"])} for _, t in v.iterrows()]
+                    for p, v in verdicts("curve_meanrev_eval").items()}
     out["as_of"] = c.index[-1].strftime("%Y-%m-%d")
     return out
 
 
 # --- tool 4: central bank tone (description only) --------------------------------------------
 def tone_block(as_of: pd.Timestamp) -> dict:
-    s = pd.read_csv(REPORTS / "tone_scores.csv", parse_dates=["date"])
+    hist = REPORTS / ("tone_scores_holdout.csv" if not HOLD_OUT_MODE else "tone_scores.csv")
+    s = pd.read_csv(hist, parse_dates=["date"])                 # scores need the statement texts (not in CI)
     s = s[s["date"] <= as_of]
-    ev = pd.read_csv(REPORTS / "tone_eval.csv").set_index("bank")
+    ev = {p: v.set_index("bank") for p, v in verdicts("tone_eval").items()}
     out = {}
     for bank in ("ECB", "FOMC"):
         b = s[s["bank"] == bank].sort_values("date")
         last = b.iloc[-1]
         out[bank] = {"date": last["date"].strftime("%Y-%m-%d"), "score": r(last["score"], 2),
                      "hawkish": int(last["hawkish"]), "dovish": int(last["dovish"]),
-                     "change": r(last["score change"], 2), "passes": bool(ev.loc[bank, "passes"]),
-                     "no_phrase": int(ev.loc[bank, "statements with no phrase"]), "meetings": int(ev.loc[bank, "meetings"]),
+                     "change": r(last["score change"], 2),
+                     "tests": {p: {"passes": bool(e.loc[bank, "passes"]), "no_phrase": int(e.loc[bank, "statements with no phrase"]),
+                                   "meetings": int(e.loc[bank, "meetings"]), "t": r(e.loc[bank, "t"], 2)} for p, e in ev.items()},
                      "history": {"dates": b["date"].dt.strftime("%Y-%m-%d").tolist(), "score": b["score"].round(2).tolist()}}
     return out
 
@@ -273,7 +287,7 @@ def spreads_block(as_of: pd.Timestamp) -> dict:
                      "history": {"dates": m.index.strftime("%Y-%m").tolist(), "bp": m.round(1).tolist()}})
     month_start = daily.index[-1].replace(day=1)
     since_month_end = daily.iloc[-1] - daily[daily.index < month_start].iloc[-1]
-    cc = pd.read_csv(REPORTS / "spreads_crosscheck.csv").iloc[0]
+    cc = list(verdicts("spreads_crosscheck").values())[-1].iloc[0]      # longest sample available
     return {"monthly": rows, "oat_daily_bp": r(daily.iloc[-1]), "oat_daily_date": daily.index[-1].strftime("%Y-%m-%d"),
             "oat_change_since_month_end": r(since_month_end), "oat_change_1w": r(daily.iloc[-1] - daily.iloc[-6]),
             "crosscheck_bias": r(cc["mean difference (bp)"]), "crosscheck_corr": r(cc["correlation of monthly changes"], 2)}

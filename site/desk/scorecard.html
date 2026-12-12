@@ -4,13 +4,15 @@
   <section class="section">
     <div class="section-head">
       <h1>What works, and what does not</h1>
-      <p class="lede">Each tool had its test and its pass mark written down before it was run, then was evaluated out of sample on 2010–2022. The pattern is consistent: the size of the next move can be forecast, its direction cannot. Failed tools stay on the site, labelled as context.</p>
+      <p class="lede">Each tool had its test and its pass mark written down before it was run, then was evaluated out of sample twice: on 2010–2022, and once, on the 2023–2026 hold-out that was set aside until the end. The pattern holds on both: the size of the next move can be forecast, its direction cannot. Failed tools stay on the site, labelled as context.</p>
     </div>
     <div class="table-scroll"><table class="scorecard">
-      <thead><tr><th>Tool</th><th>Verdict</th><th>Result</th><th>Limit</th></tr></thead><tbody>
-      {% for t in scorecard %}<tr><td><a href="{{ t.page }}">{{ t.tool }}</a></td><td>{{ badge(t.kind) | safe }}</td><td>{{ t.result }}</td><td>{{ t.limit }}</td></tr>{% endfor %}
+      <thead><tr><th>Tool</th><th>Verdict</th>{% for p in periods %}<th>{{ periods_label[p] }}</th>{% endfor %}<th>Limit</th></tr></thead><tbody>
+      {% for t in scorecard %}<tr><td><a href="{{ t.page }}">{{ t.tool }}</a></td><td>{{ badge(t.kind) | safe }}</td>
+        {% for p in periods %}<td>{% if t.res %}<span class="{{ 'ok-c' if t.res[p][0] else 'ko-c' }}">{{ "Passes. " if t.res[p][0] else "Fails. " }}</span>{{ t.res[p][1] }}{% else %}<span class="muted">No test (descriptive)</span>{% endif %}</td>{% endfor %}
+        <td>{{ t.limit }}</td></tr>{% endfor %}
     </tbody></table></div>
-    <p class="chart-caption">Test rules and their dated changes: docs/preregistration.md in the project repository. The years 2023–2026 are held out for a single final test.</p>
+    <p class="chart-caption">Test rules and their dated changes: docs/preregistration.md in the project repository. The hold-out protocol was committed on 12 December 2026, before the single run on data frozen at 4 December 2026.</p>
   </section>
 </div>
 {% endblock %}

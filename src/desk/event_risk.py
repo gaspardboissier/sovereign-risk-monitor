@@ -52,7 +52,7 @@ def event_days(trading_days: pd.DatetimeIndex, dates: pd.Series, next_day: bool)
     return flag
 
 
-def design(name: str, cal: pd.DataFrame) -> pd.DataFrame:
+def design(name: str, cal: pd.DataFrame, last_day: pd.Timestamp = LAST_DAY) -> pd.DataFrame:
     y = load(name)
     ch = y.diff()
     d = pd.DataFrame({"target": np.log(np.maximum(ch.abs(), FLOOR_BP))})
@@ -65,7 +65,7 @@ def design(name: str, cal: pd.DataFrame) -> pd.DataFrame:
         d[ev] = event_days(d.index, cal.loc[cal["event"] == ev, "date"], next_day=late)
     d["abs_bp"] = ch.abs()
     d = d.dropna()
-    return d[d.index <= LAST_DAY]
+    return d[d.index <= last_day]
 
 
 def walk_forward(d: pd.DataFrame) -> pd.DataFrame:

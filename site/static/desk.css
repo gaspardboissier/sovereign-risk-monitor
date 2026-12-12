@@ -28,3 +28,7 @@ tr.total td { font-weight: 650; border-top: 1px solid var(--rule); }
 @media (max-width: 640px) { .range-line { grid-template-columns: 1fr; } .rl-val { text-align: left; } }
 .scorecard th { text-align: left; }
 table.ranges td { white-space: nowrap; }
+td.ok-c, .ok-c { color: #0b7a1e; } td.ko-c, .ko-c { color: #a32020; }
+th.grp { text-align: center; border-bottom: 1px solid var(--rule-soft); }
+.desk td { white-space: nowrap; } .desk .scorecard td { white-space: normal; }
+td.svgcol, th.svgcol { width: 150px; min-width: 120px; }

@@ -187,12 +187,12 @@ def main() -> None:
 
     pd.set_option("display.width", 190)
     for title, rows in (("3a PCA of daily changes (2-year window)", pca_rows),
-                        ("3b Rich/cheap on 30 Dec 2022 (U.S., France)", rc_rows),
-                        ("3b Butterflies on 30 Dec 2022", fly_rows),
+                        (f"3b Rich/cheap on {last} (U.S., France)", rc_rows),
+                        (f"3b Butterflies on {last}", fly_rows),
                         ("3c Do the gaps close within a month? (pre-registered tests)", tests)):
         print(f"\n== {title}\n" + pd.DataFrame(rows).to_string(index=False))
     cr = pd.concat(carry_rows)
-    print("\n== 3b Carry + roll-down over 3 months, 30 Dec 2022 (bp)\n"
+    print(f"\n== 3b Carry + roll-down over 3 months, {last} (bp)\n"
           + cr.pivot(index="maturity (y)", columns="curve", values="carry + roll 3m (bp)").to_string())
 
 
