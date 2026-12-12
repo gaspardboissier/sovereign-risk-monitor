@@ -1,6 +1,7 @@
 """Safeguards of the desk edition: hold-out switch, forward calendar, live ranges."""
 
 import pandas as pd
+import pytest
 
 from src.desk import period, publish
 
@@ -23,6 +24,7 @@ def test_forward_calendar_is_clean():
     assert (days.loc[days["event"] == "US_NFP", "date"].dt.day_name() == "Friday").all()
 
 
+@pytest.mark.skipif(not (publish.DATA_PROCESSED / "panel_daily.csv").exists(), reason="panel not built yet (CI runs this test again after build_data)")
 def test_live_ranges_are_ordered():
     panel, as_of = publish.load_panel()
     assert panel.index.max() <= as_of

@@ -40,6 +40,8 @@ jobs:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           BDF_API_KEY: ${{ secrets.BDF_API_KEY }}
         run: python -m src.build_data
+      - name: Live-data test (needs the panel just built)
+        run: python -m pytest -q tests/test_desk.py
       - name: What each desk tool says today
         run: python -m src.desk.publish
       - name: Commit website data
