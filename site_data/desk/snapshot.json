@@ -1,18 +1,18 @@
 {
- "as_of": "2026-12-21",
+ "as_of": "2026-12-22",
  "hold_out_mode": false,
- "built_at": "2026-12-23 15:03 UTC",
+ "built_at": "2026-12-24 15:02 UTC",
  "ranges": [
   {
    "series": "EUR 2Y",
    "unit": "bp",
-   "level": 298.09,
-   "centre": 0.8,
+   "level": 300.03,
+   "centre": 0.9,
    "scale": 17.5,
    "low_80": -24.5,
-   "high_80": 26.2,
-   "low_90": -34.5,
-   "high_90": 36.1,
+   "high_80": 26.3,
+   "low_90": -34.4,
+   "high_90": 36.3,
    "dev": {
     "passes": false,
     "coverage_all": 78.8,
@@ -29,13 +29,13 @@
   {
    "series": "EUR 10Y",
    "unit": "bp",
-   "level": 325.58,
-   "centre": 0.5,
-   "scale": 15.1,
-   "low_80": -22.0,
-   "high_80": 23.1,
-   "low_90": -27.9,
-   "high_90": 29.0,
+   "level": 327.98,
+   "centre": 0.6,
+   "scale": 15.2,
+   "low_80": -22.1,
+   "high_80": 23.3,
+   "low_90": -28.1,
+   "high_90": 29.2,
    "dev": {
     "passes": false,
     "coverage_all": 81.2,
@@ -52,13 +52,13 @@
   {
    "series": "US 2Y",
    "unit": "bp",
-   "level": 486.0,
+   "level": 485.0,
    "centre": 1.7,
-   "scale": 22.9,
-   "low_80": -26.2,
-   "high_80": 29.6,
-   "low_90": -37.1,
-   "high_90": 40.5,
+   "scale": 22.7,
+   "low_80": -25.9,
+   "high_80": 29.3,
+   "low_90": -36.8,
+   "high_90": 40.2,
    "dev": {
     "passes": true,
     "coverage_all": 78.3,
@@ -78,10 +78,10 @@
    "level": 502.0,
    "centre": 0.6,
    "scale": 23.5,
-   "low_80": -29.6,
-   "high_80": 30.9,
-   "low_90": -39.6,
-   "high_90": 40.9,
+   "low_80": -29.5,
+   "high_80": 30.8,
+   "low_90": -39.5,
+   "high_90": 40.8,
    "dev": {
     "passes": true,
     "coverage_all": 78.1,
@@ -98,12 +98,12 @@
   {
    "series": "DE 2Y",
    "unit": "bp",
-   "level": 304.0,
-   "centre": 0.8,
-   "scale": 16.1,
-   "low_80": -21.4,
-   "high_80": 22.9,
-   "low_90": -30.2,
+   "level": 306.0,
+   "centre": 1.0,
+   "scale": 16.0,
+   "low_80": -21.1,
+   "high_80": 23.0,
+   "low_90": -29.8,
    "high_90": 31.7,
    "dev": {
     "passes": false,
@@ -121,13 +121,13 @@
   {
    "series": "DE 10Y",
    "unit": "bp",
-   "level": 328.0,
+   "level": 331.0,
    "centre": 0.8,
-   "scale": 16.3,
-   "low_80": -21.2,
-   "high_80": 22.7,
-   "low_90": -28.4,
-   "high_90": 29.9,
+   "scale": 16.4,
+   "low_80": -21.3,
+   "high_80": 22.9,
+   "low_90": -28.5,
+   "high_90": 30.1,
    "dev": {
     "passes": false,
     "coverage_all": 79.1,
@@ -144,13 +144,13 @@
   {
    "series": "FR 2Y",
    "unit": "bp",
-   "level": 342.1,
-   "centre": 3.8,
-   "scale": 18.2,
-   "low_80": -19.5,
-   "high_80": 27.1,
-   "low_90": -28.6,
-   "high_90": 36.2,
+   "level": 351.5,
+   "centre": 4.2,
+   "scale": 20.0,
+   "low_80": -21.5,
+   "high_80": 29.9,
+   "low_90": -31.6,
+   "high_90": 39.9,
    "dev": {
     "passes": true,
     "coverage_all": 83.0,
@@ -167,13 +167,13 @@
   {
    "series": "FR 10Y",
    "unit": "bp",
-   "level": 453.9,
+   "level": 460.7,
    "centre": 2.1,
-   "scale": 23.2,
-   "low_80": -31.7,
-   "high_80": 35.8,
-   "low_90": -43.3,
-   "high_90": 47.5,
+   "scale": 23.6,
+   "low_80": -32.2,
+   "high_80": 36.5,
+   "low_90": -44.1,
+   "high_90": 48.3,
    "dev": {
     "passes": false,
     "coverage_all": 77.8,
@@ -190,13 +190,13 @@
   {
    "series": "EUR 2s10s",
    "unit": "bp",
-   "level": 24.96,
-   "centre": -0.3,
+   "level": 25.41,
+   "centre": -0.4,
    "scale": 10.0,
    "low_80": -13.4,
-   "high_80": 12.8,
-   "low_90": -18.2,
-   "high_90": 17.7,
+   "high_80": 12.7,
+   "low_90": -18.3,
+   "high_90": 17.6,
    "dev": {
     "passes": false,
     "coverage_all": 82.0,
@@ -213,13 +213,13 @@
   {
    "series": "US 2s10s",
    "unit": "bp",
-   "level": 16.0,
+   "level": 17.0,
    "centre": -1.1,
-   "scale": 12.7,
-   "low_80": -15.6,
-   "high_80": 13.5,
-   "low_90": -20.1,
-   "high_90": 18.0,
+   "scale": 12.3,
+   "low_80": -15.1,
+   "high_80": 13.0,
+   "low_90": -19.4,
+   "high_90": 17.3,
    "dev": {
     "passes": true,
     "coverage_all": 77.7,
@@ -236,13 +236,13 @@
   {
    "series": "OAT-Bund 10Y",
    "unit": "bp",
-   "level": 125.9,
+   "level": 129.7,
    "centre": 0.0,
-   "scale": 14.6,
-   "low_80": -14.3,
-   "high_80": 14.3,
-   "low_90": -20.3,
-   "high_90": 20.3,
+   "scale": 15.3,
+   "low_80": -15.0,
+   "high_80": 15.0,
+   "low_90": -21.2,
+   "high_90": 21.2,
    "dev": {
     "passes": true,
     "coverage_all": 81.0,
@@ -259,7 +259,7 @@
   {
    "series": "EURUSD",
    "unit": "%",
-   "level": 6.83,
+   "level": 6.67,
    "centre": 0.0,
    "scale": 1.6,
    "low_80": -2.0,
@@ -298,7 +298,7 @@
       "next_day": false
      },
      "US_2Y": {
-      "bp": 5.2,
+      "bp": 5.0,
       "x": 1.62,
       "next_day": false
      },
@@ -326,7 +326,7 @@
      },
      "US_2Y": {
       "bp": 3.7,
-      "x": 1.17,
+      "x": 1.18,
       "next_day": false
      },
      "US_10Y": {
@@ -361,11 +361,11 @@
     "holdout": false
    },
    "US_2Y": {
-    "quiet_bp": 3.2,
+    "quiet_bp": 3.1,
     "multiplier": {
      "ECB": 1.14,
      "FOMC": 1.58,
-     "US_CPI": 1.17,
+     "US_CPI": 1.18,
      "US_NFP": 1.62
     },
     "dev": true,
@@ -385,7 +385,7 @@
   }
  },
  "analogues": {
-  "date": "2026-12-21",
+  "date": "2026-12-22",
   "analogues": [
    {
     "date": "2005-11-09",
@@ -418,24 +418,24 @@
     "EURUSD": -1.3
    },
    {
-    "date": "2025-01-03",
-    "EUR 2Y": -3.3,
-    "EUR 10Y": 4.1,
-    "US 2Y": -6.0,
-    "US 10Y": -2.0,
-    "EUR 2s10s": 7.3,
-    "US 2s10s": 4.0,
-    "EURUSD": 0.9
+    "date": "2025-01-14",
+    "EUR 2Y": -24.7,
+    "EUR 10Y": -21.9,
+    "US 2Y": -8.0,
+    "US 10Y": -24.0,
+    "EUR 2s10s": 3.0,
+    "US 2s10s": -16.0,
+    "EURUSD": 0.8
    },
    {
-    "date": "2025-01-31",
-    "EUR 2Y": -8.1,
-    "EUR 10Y": -6.1,
-    "US 2Y": -23.0,
-    "US 10Y": -34.0,
-    "EUR 2s10s": 1.8,
-    "US 2s10s": -11.0,
-    "EURUSD": 0.2
+    "date": "2025-02-12",
+    "EUR 2Y": 10.4,
+    "EUR 10Y": 38.3,
+    "US 2Y": -35.0,
+    "US 10Y": -30.0,
+    "EUR 2s10s": 26.4,
+    "US 2s10s": 5.0,
+    "EURUSD": 4.9
    },
    {
     "date": "2026-05-15",
@@ -490,12 +490,12 @@
   ],
   "median": {
    "EUR 2Y": -4.2,
-   "EUR 10Y": -6.7,
-   "US 2Y": -6.0,
-   "US 10Y": -11.5,
+   "EUR 10Y": -9.9,
+   "US 2Y": -6.5,
+   "US 10Y": -14.0,
    "EUR 2s10s": -1.2,
    "US 2s10s": -6.0,
-   "EURUSD": 0.2
+   "EURUSD": 0.4
   },
   "passes": {
    "dev": 0,
@@ -503,20 +503,20 @@
   }
  },
  "hedged": {
-  "as_of": "2026-12-21",
-  "hedge_cost": 165.7,
+  "as_of": "2026-12-22",
+  "hedge_cost": 166.0,
   "ust": 502.0,
-  "ust_hedged_eur": 336.3,
-  "eur_aaa": 325.6,
-  "bund": 328.0,
-  "oat": 453.9,
+  "ust_hedged_eur": 336.0,
+  "eur_aaa": 328.0,
+  "bund": 331.0,
+  "oat": 460.7,
   "pickup": {
-   "eur_aaa": 10.8,
-   "bund": 8.3,
-   "oat": -117.6
+   "eur_aaa": 8.0,
+   "bund": 5.0,
+   "oat": -124.7
   },
-  "pickup_percentile": 51,
-  "pickup_1m_change": 18.6,
+  "pickup_percentile": 50,
+  "pickup_1m_change": 16.6,
   "history": {
    "dates": [
     "2004-09-10",
@@ -4016,10 +4016,10 @@
   }
  },
  "fx": {
-  "eurusd": 1.0707,
-  "implied": 1.0743,
-  "gap_pct": -0.3,
-  "gap_z": -0.19,
+  "eurusd": 1.069,
+  "implied": 1.0815,
+  "gap_pct": -1.2,
+  "gap_z": -0.66,
   "tests": {
    "dev": {
     "r2_oos": -4.1,
@@ -4351,7 +4351,7 @@
     1.0854,
     1.0727,
     1.0615,
-    1.076
+    1.0794
    ]
   }
  },
@@ -4360,90 +4360,90 @@
    "US": [
     {
      "maturity": 0.25,
-     "bp": -4.4,
-     "z": -2.24
+     "bp": -3.7,
+     "z": -1.91
     },
     {
      "maturity": 1.0,
-     "bp": 8.6,
-     "z": 2.29
+     "bp": 7.3,
+     "z": 1.95
     },
     {
      "maturity": 2.0,
-     "bp": 4.2,
-     "z": 1.7
+     "bp": 4.1,
+     "z": 1.66
     },
     {
      "maturity": 3.0,
-     "bp": 0.9,
-     "z": 0.7
+     "bp": 0.8,
+     "z": 0.67
     },
     {
      "maturity": 5.0,
-     "bp": -4.0,
-     "z": -2.06
+     "bp": -3.1,
+     "z": -1.6
     },
     {
      "maturity": 7.0,
-     "bp": -5.2,
-     "z": -2.29
+     "bp": -5.5,
+     "z": -2.4
     },
     {
      "maturity": 10.0,
-     "bp": -5.6,
-     "z": -2.88
+     "bp": -5.1,
+     "z": -2.62
     },
     {
      "maturity": 20.0,
      "bp": 0.7,
-     "z": 0.79
+     "z": 0.76
     },
     {
      "maturity": 30.0,
-     "bp": 3.9,
-     "z": 3.04
+     "bp": 3.7,
+     "z": 2.88
     }
    ],
    "France": [
     {
      "maturity": 2.0,
      "bp": 1.0,
-     "z": 1.57
+     "z": 1.58
     },
     {
      "maturity": 3.0,
-     "bp": -1.1,
-     "z": -1.47
+     "bp": -0.8,
+     "z": -1.02
     },
     {
      "maturity": 5.0,
-     "bp": 0.2,
-     "z": 0.26
+     "bp": -0.3,
+     "z": -0.44
     },
     {
      "maturity": 7.0,
-     "bp": 0.1,
-     "z": 0.23
+     "bp": -0.1,
+     "z": -0.18
     },
     {
      "maturity": 10.0,
-     "bp": -2.1,
-     "z": -2.39
+     "bp": -1.6,
+     "z": -1.78
     },
     {
      "maturity": 15.0,
-     "bp": 2.1,
-     "z": 2.28
+     "bp": 2.3,
+     "z": 2.52
     },
     {
      "maturity": 20.0,
-     "bp": 1.0,
-     "z": 1.68
+     "bp": 0.9,
+     "z": 1.42
     },
     {
      "maturity": 30.0,
-     "bp": -1.2,
-     "z": -2.03
+     "bp": -1.4,
+     "z": -2.24
     }
    ]
   },
@@ -4451,20 +4451,20 @@
    {
     "curve": "EUR AAA",
     "fly": "2s5s10s",
-    "bp": -24.4,
-    "z": -1.0
+    "bp": -24.1,
+    "z": -0.92
    },
    {
     "curve": "EUR AAA",
     "fly": "5s10s30s",
-    "bp": -12.8,
-    "z": -1.06
+    "bp": -12.5,
+    "z": -1.0
    },
    {
     "curve": "US",
     "fly": "2s5s10s",
-    "bp": -16.0,
-    "z": -0.04
+    "bp": -15.0,
+    "z": 0.09
    },
    {
     "curve": "US",
@@ -4475,91 +4475,91 @@
    {
     "curve": "Germany",
     "fly": "2s5s10s",
-    "bp": -30.0,
-    "z": -1.25
+    "bp": -27.0,
+    "z": -0.62
    },
    {
     "curve": "Germany",
     "fly": "5s10s30s",
-    "bp": -21.0,
-    "z": -1.29
+    "bp": -23.0,
+    "z": -1.74
    },
    {
     "curve": "France",
     "fly": "2s5s10s",
-    "bp": -18.8,
-    "z": 0.54
+    "bp": -21.6,
+    "z": 0.26
    },
    {
     "curve": "France",
     "fly": "5s10s30s",
-    "bp": -6.8,
-    "z": 0.18
+    "bp": -5.8,
+    "z": 0.28
    }
   ],
   "carry_roll": {
    "EUR AAA": [
     {
      "maturity": 1.0,
-     "yield": 2.958,
-     "carry": 4.1,
-     "roll": 5.5
+     "yield": 2.969,
+     "carry": 4.5,
+     "roll": 6.0
     },
     {
      "maturity": 2.0,
-     "yield": 2.981,
-     "carry": 4.7,
-     "roll": 0.6
+     "yield": 3.0,
+     "carry": 5.3,
+     "roll": 0.8
     },
     {
      "maturity": 5.0,
-     "yield": 2.997,
-     "carry": 5.1,
-     "roll": 0.1
+     "yield": 3.02,
+     "carry": 5.7,
+     "roll": 0.2
     },
     {
      "maturity": 10.0,
-     "yield": 3.256,
-     "carry": 11.6,
+     "yield": 3.28,
+     "carry": 12.2,
      "roll": 1.3
     },
     {
      "maturity": 30.0,
-     "yield": 3.643,
-     "carry": 21.2,
+     "yield": 3.665,
+     "carry": 21.9,
      "roll": 0.5
     }
    ],
    "US": [
     {
      "maturity": 1.0,
-     "yield": 4.76,
-     "carry": 7.8,
-     "roll": 10.3
+     "yield": 4.74,
+     "carry": 7.2,
+     "roll": 9.7
     },
     {
      "maturity": 2.0,
-     "yield": 4.86,
-     "carry": 10.3,
-     "roll": 2.5
+     "yield": 4.85,
+     "carry": 10.0,
+     "roll": 2.8
     },
     {
      "maturity": 3.0,
-     "yield": 4.86,
-     "carry": 10.3,
+     "yield": 4.85,
+     "carry": 10.0,
      "roll": 0.0
     },
     {
      "maturity": 5.0,
      "yield": 4.86,
      "carry": 10.3,
-     "roll": 0.0
+     "roll": 0.1
     },
     {
      "maturity": 7.0,
-     "yield": 4.93,
-     "carry": 12.0,
-     "roll": 0.9
+     "yield": 4.92,
+     "carry": 11.8,
+     "roll": 0.8
     },
     {
      "maturity": 10.0,
@@ -4583,106 +4583,106 @@
    "Germany": [
     {
      "maturity": 1.0,
-     "yield": 3.01,
-     "carry": 5.4,
-     "roll": 7.2
+     "yield": 3.04,
+     "carry": 6.3,
+     "roll": 8.3
     },
     {
      "maturity": 2.0,
-     "yield": 3.04,
-     "carry": 6.2,
-     "roll": 0.8
+     "yield": 3.06,
+     "carry": 6.8,
+     "roll": 0.5
     },
     {
      "maturity": 3.0,
-     "yield": 3.01,
-     "carry": 5.4,
-     "roll": -0.8
+     "yield": 3.04,
+     "carry": 6.3,
+     "roll": -0.5
     },
     {
      "maturity": 5.0,
-     "yield": 3.01,
-     "carry": 5.4,
-     "roll": 0.0
+     "yield": 3.05,
+     "carry": 6.5,
+     "roll": 0.1
     },
     {
      "maturity": 7.0,
-     "yield": 3.1,
-     "carry": 7.7,
+     "yield": 3.14,
+     "carry": 8.8,
      "roll": 1.1
     },
     {
      "maturity": 10.0,
-     "yield": 3.28,
-     "carry": 12.2,
-     "roll": 1.5
+     "yield": 3.31,
+     "carry": 13.0,
+     "roll": 1.4
     },
     {
      "maturity": 15.0,
-     "yield": 3.5,
-     "carry": 17.7,
+     "yield": 3.53,
+     "carry": 18.5,
      "roll": 1.1
     },
     {
      "maturity": 20.0,
-     "yield": 3.63,
-     "carry": 20.9,
-     "roll": 0.7
+     "yield": 3.66,
+     "carry": 21.8,
+     "roll": 0.6
     },
     {
      "maturity": 30.0,
-     "yield": 3.76,
-     "carry": 24.2,
+     "yield": 3.8,
+     "carry": 25.3,
      "roll": 0.3
     }
    ],
    "France": [
     {
      "maturity": 2.0,
-     "yield": 3.421,
-     "carry": 15.7,
-     "roll": 9.0
+     "yield": 3.515,
+     "carry": 18.1,
+     "roll": 10.4
     },
     {
      "maturity": 3.0,
-     "yield": 3.559,
-     "carry": 19.1,
-     "roll": 3.5
+     "yield": 3.646,
+     "carry": 21.4,
+     "roll": 3.3
     },
     {
      "maturity": 5.0,
-     "yield": 3.886,
-     "carry": 27.3,
-     "roll": 4.1
+     "yield": 3.953,
+     "carry": 29.1,
+     "roll": 3.8
     },
     {
      "maturity": 7.0,
-     "yield": 4.193,
-     "carry": 35.0,
+     "yield": 4.258,
+     "carry": 36.7,
      "roll": 3.8
     },
     {
      "maturity": 10.0,
-     "yield": 4.539,
-     "carry": 43.6,
+     "yield": 4.607,
+     "carry": 45.4,
      "roll": 2.9
     },
     {
      "maturity": 15.0,
-     "yield": 4.915,
-     "carry": 53.0,
-     "roll": 1.9
+     "yield": 4.975,
+     "carry": 54.6,
+     "roll": 1.8
     },
     {
      "maturity": 20.0,
-     "yield": 5.1,
-     "carry": 57.7,
+     "yield": 5.162,
+     "carry": 59.3,
      "roll": 0.9
     },
     {
      "maturity": 30.0,
-     "yield": 5.26,
-     "carry": 61.7,
+     "yield": 5.319,
+     "carry": 63.2,
      "roll": 0.4
     }
    ]
@@ -4690,14 +4690,14 @@
   "pca": [
    {
     "curve": "EUR AAA",
-    "level": 77.4,
-    "slope": 12.7,
-    "curvature": 7.1
+    "level": 77.2,
+    "slope": 12.8,
+    "curvature": 7.2
    },
    {
     "curve": "US",
-    "level": 85.0,
-    "slope": 10.1,
+    "level": 84.9,
+    "slope": 10.2,
     "curvature": 2.0
    },
    {
@@ -4791,7 +4791,7 @@
     }
    ]
   },
-  "as_of": "2026-12-21"
+  "as_of": "2026-12-22"
  },
  "tone": {
   "ECB": {
@@ -7291,10 +7291,10 @@
     }
    }
   ],
-  "oat_daily_bp": 125.9,
-  "oat_daily_date": "2026-12-21",
-  "oat_change_since_month_end": -5.2,
-  "oat_change_1w": 1.5,
+  "oat_daily_bp": 129.7,
+  "oat_daily_date": "2026-12-22",
+  "oat_change_since_month_end": -1.4,
+  "oat_change_1w": 7.1,
   "crosscheck_bias": -11.9,
   "crosscheck_corr": 0.91
  }
